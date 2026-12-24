@@ -1271,7 +1271,42 @@
       .normalize("NFKC")
       .toLowerCase()
       .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/買い取り|買取り|かいとり/g, "買取")
+      .replace(/カウンター|かうんたー/g, "カウンター")
+      .replace(/番目|号|no\.?|#/g, "番")
       .replace(/[\s・\-_：:！!？?（）()\[\]「」『』]/g, "");
+  }
+
+  function matchesSearchQuery(targetStr, rawQ) {
+    const lowQ = String(rawQ || "").trim().toLowerCase();
+    if (!lowQ) return true;
+    const lowT = String(targetStr || "").toLowerCase();
+    if (lowT.includes(lowQ)) return true;
+    const normT = normalizeSearchText(targetStr);
+    const normQ = normalizeSearchText(rawQ);
+    if (normQ && normT.includes(normQ)) return true;
+    // スペース区切り または 数字と語句の分離AND検索（例: 「買取 1」「1番 買取」「buyback 2」）
+    const tokens = String(rawQ || "").normalize("NFKC").trim()
+      .replace(/(\d+)(番|号)?/g, " $1 ")
+      .split(/[\s　]+/)
+      .map(tok => normalizeSearchText(tok))
+      .filter(Boolean);
+    if (tokens.length >= 2 && tokens.every(tok => normT.includes(tok))) return true;
+    return false;
+  }
+
+  function getFacilityDisplayName(it, shortMode = false) {
+    const numMatch = String(it.name || "").normalize("NFKC").match(/(\d+)/);
+    const num = numMatch ? numMatch[1] : (it.autoNo ? String(it.autoNo) : "");
+    if (state.lang === "ja") {
+      if (it.name) return it.name;
+      if (it.kind === "買い取りカウンター" && num) return shortMode ? `${num}番買取` : `${num}番買取カウンター`;
+      if (it.kind === "レジ・カウンター" && num) return shortMode ? `${num}番レジ` : `${num}番レジ`;
+      return shortMode ? (tr().shortKinds[it.kind] || trKind(it.kind)) : trKind(it.kind);
+    }
+    const base = shortMode ? (tr().shortKinds[it.kind] || trKind(it.kind)) : trKind(it.kind);
+    if (num) return state.lang === "zh" ? `${num}号${base}` : `${base} #${num}`;
+    return it.name ? `${base} (${it.name})` : base;
   }
 
   function getEntrancePoint() {
@@ -1728,6 +1763,12 @@
       stairList[1].flow = "下から到着";
       stairList[1].arrowDir = "ur";
     }
+
+    // 買い取りカウンター・レジへ自動通し番号を付与（表示名未設定でも「1番買取カウンター」等で検索可能）
+    const buyList = clean.filter(it => it.kind === "買い取りカウンター").sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    buyList.forEach((it, idx) => { it.autoNo = idx + 1; });
+    const payList = clean.filter(it => it.kind === "レジ・カウンター").sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    payList.forEach((it, idx) => { it.autoNo = idx + 1; });
 
     state.items = clean;
     const hasWorks = clean.some(it => it.kind === "棚" && it.work);
@@ -2780,10 +2821,10 @@
         out += `<text x="${it.cx}" y="${it.cy + fs * 0.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lbl)}</text>`;
         out += `</g>`;
       } else {
-        const sk = tr().shortKinds;
+        const isNumberedCounter = it.kind === "レジ・カウンター" || it.kind === "買い取りカウンター";
         const cfg = {
-          "レジ・カウンター": { fill: "#EFBC6B", stroke: "#8C6218", text: "#111827", halo: "#FFFFFF", lbl: (state.lang === "ja" && it.name) ? it.name : sk["レジ・カウンター"] },
-          "買い取りカウンター": { fill: "#EA7C46", stroke: "#9A3412", text: "#111827", halo: "#FFFFFF", lbl: (state.lang === "ja" && it.name) ? it.name : sk["買い取りカウンター"] },
+          "レジ・カウンター": { fill: "#EFBC6B", stroke: "#8C6218", text: "#111827", halo: "#FFFFFF", lbl: getFacilityDisplayName(it, true) },
+          "買い取りカウンター": { fill: "#EA7C46", stroke: "#9A3412", text: "#111827", halo: "#FFFFFF", lbl: getFacilityDisplayName(it, true) },
           "作業カウンター": { fill: "#D9C7A3", stroke: "#8C7A5B", text: "#111827", halo: "", lbl: "" },
           "その他": { fill: "#475569", stroke: "#1E293B", text: "#FFFFFF", halo: "", lbl: "" }
         }[it.kind] || { fill: "#475569", stroke: "#1E293B", text: "#FFFFFF", halo: "", lbl: "" };
@@ -2850,7 +2891,7 @@
           ? (getLocalizedWork(first) || first.shelfCode || t.defaultShelf)
           : (first.flow
               ? `${trKind(first.kind)} (${trFlow(first.flow)})`
-              : ((state.lang === "ja" && first.name) ? first.name : trKind(first.kind))));
+              : getFacilityDisplayName(first, false)));
     const dynSub = sp.facilityKind
       ? trKind(sp.facilityKind)
       : (first.kind === "棚" ? (first.category || trKind("棚")) : trKind(first.kind));
@@ -3198,8 +3239,13 @@
           onClick: () => {
             if (kind === "エスカレーター" && list.length > 1) {
               openSheet(t.escSheetTitle, [
-                { label: t.allShow, count: `${list.length}${t.unitLane}`, onSelect: () => highlightAndAnnounce(list, label) },
+                { label: t.allShow, count: `${list.length}${t.unitLane}`, onSelect: () => highlightAndAnnounce(list, label, kind) },
                 ...list.map(e => ({ label: e.flow ? trFlow(e.flow) : label, count: `1${t.unitLane}`, onSelect: () => highlightAndAnnounce([e], `${label} (${e.flow ? trFlow(e.flow) : ""})`) }))
+              ]);
+            } else if ((kind === "買い取りカウンター" || kind === "レジ・カウンター") && list.length > 1) {
+              openSheet(label, [
+                { label: t.allShow, count: `${list.length}${t.unitSpot}`, onSelect: () => highlightAndAnnounce(list, label, kind) },
+                ...list.map(c => ({ label: getFacilityDisplayName(c, false), count: `1${t.unitSpot}`, onSelect: () => highlightAndAnnounce([c], getFacilityDisplayName(c, false)) }))
               ]);
             } else if (list.length > 0) {
               highlightAndAnnounce(list, label, kind);
@@ -3279,14 +3325,21 @@
     const grouped = new Map();
     for (const it of state.items) {
       const dict = lookupOfficialTitle(it.work);
+      const numAlias = it.autoNo ? `${it.autoNo}番 ${it.autoNo}号 #${it.autoNo} ${it.autoNo}` : "";
+      const facDisp = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター") ? getFacilityDisplayName(it, false) : "";
+      const facAliasJa = it.kind === "買い取りカウンター" ? `${it.autoNo ? it.autoNo + "番買取カウンター " + it.autoNo + "番買い取り " : ""}買取 買い取り 買取カウンター 買い取りカウンター` : (it.kind === "レジ・カウンター" ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計` : "");
       const targetStr = [
-        it.work, it.workEn, it.workZh, dict?.en, dict?.zh, it.category, it.shelfCode, it.name, it.kind, it.flow,
+        it.work, it.workEn, it.workZh, dict?.en, dict?.zh, it.category, it.shelfCode, it.name, facDisp, facAliasJa, numAlias, it.kind, it.flow,
         I18N.en.kinds[it.kind], I18N.zh.kinds[it.kind], I18N.en.flows[it.flow], I18N.zh.flows[it.flow]
       ].filter(Boolean).join(" ");
-      if (!targetStr.toLowerCase().includes(q) && (!qNorm || !normalizeSearchText(targetStr).includes(qNorm))) continue;
+      if (!matchesSearchQuery(targetStr, rawQ)) continue;
       const wDisp = getLocalizedWork(it);
       const kDisp = trKind(it.kind);
-      const key = it.kind === "棚" ? (wDisp || it.shelfCode || t.defaultShelf) : ((state.lang === "ja" && it.name) ? it.name : (it.flow ? `${kDisp} (${trFlow(it.flow)})` : kDisp));
+      const key = it.kind === "棚"
+        ? (wDisp || it.shelfCode || t.defaultShelf)
+        : ((it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
+            ? getFacilityDisplayName(it, false)
+            : ((state.lang === "ja" && it.name) ? it.name : (it.flow ? `${kDisp} (${trFlow(it.flow)})` : kDisp)));
       if (!grouped.has(key)) grouped.set(key, { key, sub: it.category || kDisp, items: [], color: it.palette ? it.palette.stroke : "#16697A" });
       grouped.get(key).items.push(it);
     }
@@ -3295,7 +3348,7 @@
     for (const kb of KBOOKS_AKIHABARA_TITLES) {
       const dict = lookupOfficialTitle(kb.t);
       const targetStr = [kb.t, dict?.en, dict?.zh, ...(dict?.aliases || []), kb.s].filter(Boolean).join(" ");
-      if (!targetStr.toLowerCase().includes(q) && (!qNorm || !normalizeSearchText(targetStr).includes(qNorm))) continue;
+      if (!matchesSearchQuery(targetStr, rawQ)) continue;
       const disp = (state.lang === "en" && dict?.en) ? dict.en : ((state.lang === "zh" && dict?.zh) ? dict.zh : kb.t);
       if (existingKeysLow.has(disp.toLowerCase()) || existingKeysLow.has(kb.t.toLowerCase())) continue;
       existingKeysLow.add(disp.toLowerCase());
