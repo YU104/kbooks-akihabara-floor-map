@@ -1850,11 +1850,16 @@
 
       if (label) {
         const clean = escHtml(label.slice(0, 13));
-        const fs = Math.min(Math.max(82, Math.min(item.w, item.h) * 0.36), 310);
-        const isDarkBg = item.kind === "買い取りカウンター" || item.kind === "柱" || item.kind === "その他";
-        const textFill = isDarkBg ? "#FFFFFF" : "#0F172A";
-        const haloCol = isDarkBg ? "rgba(15,23,42,0.75)" : "rgba(255,255,255,0.85)";
-        html += `<text x="${item.x + item.w / 2}" y="${item.y + item.h / 2 + fs * 0.35}" font-size="${fs}" font-weight="bold" text-anchor="middle" fill="${textFill}" stroke="${haloCol}" stroke-width="${fs * 0.18}" paint-order="stroke" pointer-events="none">${clean}</text>`;
+        const isCounter = item.kind === "買い取りカウンター" || item.kind === "レジ・カウンター";
+        const isTall = isCounter && item.h > item.w * 1.45;
+        const cxLbl = item.x + item.w / 2, cyLbl = item.y + item.h / 2;
+        const fs = isCounter
+          ? Math.min(Math.max(120, Math.min(item.w, item.h) * 0.44), ((isTall ? item.h : item.w) * 0.86) / Math.max(1.5, label.length), 260)
+          : Math.min(Math.max(82, Math.min(item.w, item.h) * 0.36), 310);
+        const textFill = "#111827";
+        const haloCol = "#FFFFFF";
+        const rotAttr = isTall ? ` transform="rotate(-90 ${cxLbl} ${cyLbl})"` : "";
+        html += `<text x="${cxLbl}" y="${cyLbl + fs * 0.35}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="${textFill}" stroke="${haloCol}" stroke-width="${fs * 0.26}" stroke-linejoin="round" paint-order="stroke"${rotAttr} pointer-events="none">${clean}</text>`;
       }
 
       // 店員専用インジケータ（入替予定・店員メモ）
