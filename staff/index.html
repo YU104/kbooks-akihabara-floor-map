@@ -1093,8 +1093,9 @@
       <button id="closeExportModalBtn" class="modal-close">×</button>
     </div>
     <div id="exportModalBody" class="modal-body"></div>
-    <div class="modal-foot">
+    <div class="modal-foot" style="flex-wrap:wrap;">
       <button id="cancelExportBtn" class="btn">キャンセル</button>
+      <button id="confirmExportHtmlBtn" class="btn btn-primary" title="現在の棚配置を埋め込んだお客様用 index.html を直接生成">🌐 配布用HTMLを生成</button>
       <button id="confirmExportPublicBtn" class="btn btn-accent">公開用JSONをダウンロード</button>
     </div>
   </div>
@@ -1453,6 +1454,12 @@
     fitBounds(0, 0, CANVAS_W, CANVAS_H, 900);
   }
 
+  function updateStaffViewBoxOnly() {
+    svg.setAttribute("viewBox", `${state.vb.x} ${state.vb.y} ${state.vb.w} ${state.vb.h}`);
+    const pct = Math.max(10, Math.round((CANVAS_W / state.vb.w) * 100));
+    zoomLabel.textContent = `${pct}%`;
+  }
+
   function zoomBy(factor, cx, cy) {
     const newW = Math.min(CANVAS_W * 2.2, Math.max(1000, state.vb.w * factor));
     const ratio = newW / state.vb.w;
@@ -1465,7 +1472,7 @@
       w: newW,
       h: newH
     };
-    renderMap();
+    updateStaffViewBoxOnly();
   }
 
   function focusItems(list) {
@@ -3489,7 +3496,7 @@
       const rh = r.height > 1 ? r.height : 600;
       state.vb.x = dragAction.origVb.x - (dx / rw) * dragAction.origVb.w;
       state.vb.y = dragAction.origVb.y - (dy / rh) * dragAction.origVb.h;
-      renderMap();
+      updateStaffViewBoxOnly();
     } else if (dragAction.type === "marquee" || dragAction.type === "crop") {
       const pt = screenToWorld(e.clientX, e.clientY);
       dragAction.box = {
@@ -3762,6 +3769,32 @@
     downloadFile("kbooks_public_map_v2.json", JSON.stringify(payload, null, 2), "application/json");
     exportModal.classList.remove("open");
     showToast(`公開用JSON（${(payload.canvas.width / 1000).toFixed(1)}×${(payload.canvas.height / 1000).toFixed(1)}m / ${payload.items.length}件）を書き出しました`);
+  };
+  document.getElementById("confirmExportHtmlBtn").onclick = async () => {
+    const modeEl = exportModalBody.querySelector('input[name="exportCropMode"]:checked');
+    const cropMode = modeEl ? modeEl.value : "auto";
+    const payload = buildPublicPayload(cropMode);
+    try {
+      const baseHtmlUrl = location.protocol.startsWith("http") ? "../index.html" : "https://yu104.github.io/kbooks-akihabara-floor-map/index.html";
+      const res = await fetch(baseHtmlUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("雛形HTMLの取得に失敗");
+      let html = await res.text();
+      const jsonStr = JSON.stringify(payload).replace(/<\/script>/gi, "<\\/script>");
+      const re = /const INITIAL_EMBEDDED_DATA = [\s\S]*?;\s*\n/;
+      const hookMark = "// " + "__EMBED_HOOK__";
+      if (re.test(html)) {
+        html = html.replace(re, `const INITIAL_EMBEDDED_DATA = ${jsonStr};\n`);
+      } else if (html.includes(hookMark)) {
+        html = html.replace(hookMark, `const INITIAL_EMBEDDED_DATA = ${jsonStr};`);
+      } else {
+        throw new Error("埋め込み位置が見つかりません");
+      }
+      downloadFile("index.html", html, "text/html;charset=utf-8");
+      exportModal.classList.remove("open");
+      showToast(`最新配置を埋め込んだ配布用 index.html（${payload.items.length}件）を生成しました`);
+    } catch (err) {
+      showToast("配布用HTMLの生成に失敗しました（公開用JSONをお使いください）");
+    }
   };
 
   // JSON読込
