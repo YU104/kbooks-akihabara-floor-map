@@ -1499,8 +1499,9 @@
 
     if (item.kind !== "棚") {
       if (f !== "all") return false;
-      const nm = (item.name || item.kind || "").toLowerCase();
-      return q ? nm.includes(q) : true;
+      const norm = s => String(s || "").normalize("NFKC").toLowerCase().replace(/買い取り|買取り/g, "買取");
+      const nm = norm(`${item.name || ""} ${item.kind || ""}`);
+      return q ? nm.includes(norm(q)) : true;
     }
 
     if (f === "unassigned" && (item.work && item.work.trim())) return false;
@@ -2494,6 +2495,8 @@
 
     if (item.kind !== "棚") {
       const isWorkCounter = item.kind === "作業カウンター";
+      const isNumberedCounter = item.kind === "買い取りカウンター" || item.kind === "レジ・カウンター";
+      const phText = item.kind === "買い取りカウンター" ? "例: 1番買取カウンター" : (item.kind === "レジ・カウンター" ? "例: 1番レジ" : item.kind);
       inspectorBody.innerHTML = `
         <div class="insp-card ${isWorkCounter ? "staff-only" : ""}">
           <div class="insp-card-title">
@@ -2505,14 +2508,15 @@
             ${item.flow ? ` / 方向: ${escHtml(item.flow)}` : ""}
           </div>
           <div class="field">
-            <label>表示名</label>
-            <input id="fName" type="text" value="${escHtml(item.name || "")}" placeholder="${escHtml(item.kind)}" />
+            <label>表示名（お客様検索にも反映）</label>
+            <input id="fName" type="text" value="${escHtml(item.name || "")}" placeholder="${escHtml(phText)}" />
           </div>
           <div class="field">
             <label>店員メモ</label>
             <textarea id="fStaffNote" placeholder="備品や運用メモ...">${escHtml(item.staffNote || "")}</textarea>
           </div>
           <button id="saveFacilityBtn" class="btn btn-primary btn-block">変更を反映</button>
+          ${isNumberedCounter ? `<button id="autoNumCounterBtn" class="btn btn-block" style="margin-top:6px;background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;font-weight:700;">🔢 全${item.kind === "買い取りカウンター" ? "買取カウンター" : "レジ"}に1番〜連番を自動設定</button>` : ""}
         </div>
       `;
       document.getElementById("saveFacilityBtn").onclick = () => {
@@ -2523,6 +2527,23 @@
         renderAll();
         showToast("設備情報を更新しました");
       };
+      const autoCntBtn = document.getElementById("autoNumCounterBtn");
+      if (autoCntBtn) {
+        autoCntBtn.onclick = () => {
+          pushUndo();
+          const targets = state.items.filter(x => x.kind === item.kind);
+          if (item.kind === "買い取りカウンター") {
+            targets.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+            targets.forEach((c, idx) => { c.name = `${idx + 1}番買取カウンター`; });
+          } else {
+            targets.sort((a, b) => (a.x - b.x) || (a.y - b.y));
+            targets.forEach((c, idx) => { c.name = `${idx + 1}番レジ`; });
+          }
+          saveShared();
+          renderAll();
+          showToast(`${targets.length}箇所に1番〜${targets.length}番を設定しました`);
+        };
+      }
       return;
     }
 
