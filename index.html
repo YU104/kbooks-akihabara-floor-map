@@ -2782,16 +2782,21 @@
       } else {
         const sk = tr().shortKinds;
         const cfg = {
-          "レジ・カウンター": { fill: "#EFBC6B", stroke: "#8C6218", text: "#132A33", halo: "rgba(255,255,255,0.65)", lbl: (state.lang === "ja" && it.name) ? it.name : sk["レジ・カウンター"] },
-          "買い取りカウンター": { fill: "#D95F26", stroke: "#7C2D12", text: "#FFFFFF", halo: "rgba(124,45,18,0.7)", lbl: (state.lang === "ja" && it.name) ? it.name : sk["買い取りカウンター"] },
-          "作業カウンター": { fill: "#D9C7A3", stroke: "#8C7A5B", text: "#132A33", halo: "", lbl: "" },
+          "レジ・カウンター": { fill: "#EFBC6B", stroke: "#8C6218", text: "#111827", halo: "#FFFFFF", lbl: (state.lang === "ja" && it.name) ? it.name : sk["レジ・カウンター"] },
+          "買い取りカウンター": { fill: "#EA7C46", stroke: "#9A3412", text: "#111827", halo: "#FFFFFF", lbl: (state.lang === "ja" && it.name) ? it.name : sk["買い取りカウンター"] },
+          "作業カウンター": { fill: "#D9C7A3", stroke: "#8C7A5B", text: "#111827", halo: "", lbl: "" },
           "その他": { fill: "#475569", stroke: "#1E293B", text: "#FFFFFF", halo: "", lbl: "" }
         }[it.kind] || { fill: "#475569", stroke: "#1E293B", text: "#FFFFFF", halo: "", lbl: "" };
         out += `<rect data-id="${escHtml(it.id)}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="70" fill="${cfg.fill}" stroke="${isHi ? "#F43F5E" : cfg.stroke}" stroke-width="${isHi ? sw * 2.8 : sw * 1.3}"/>`;
         if (cfg.lbl) {
-          const fs = Math.min(Math.max(140, Math.min(it.w, it.h) * 0.30), 280);
-          const haloAttr = cfg.halo ? ` stroke="${cfg.halo}" stroke-width="${fs * 0.16}" paint-order="stroke"` : "";
-          out += `<text x="${it.cx}" y="${it.cy + fs * 0.35}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="${cfg.text}"${haloAttr} pointer-events="none">${escHtml(cfg.lbl.slice(0, 8))}</text>`;
+          const shortLbl = cfg.lbl.slice(0, 8);
+          const isTall = it.h > it.w * 1.45;
+          const longSide = isTall ? it.h : it.w;
+          const shortSide = isTall ? it.w : it.h;
+          const fs = Math.min(Math.max(130, shortSide * 0.44), (longSide * 0.86) / Math.max(1.5, shortLbl.length), 270);
+          const rotAttr = isTall ? ` transform="rotate(-90 ${it.cx} ${it.cy})"` : "";
+          const haloAttr = cfg.halo ? ` stroke="${cfg.halo}" stroke-width="${fs * 0.26}" stroke-linejoin="round" paint-order="stroke"` : "";
+          out += `<text x="${it.cx}" y="${it.cy + fs * 0.35}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="${cfg.text}"${haloAttr}${rotAttr} pointer-events="none">${escHtml(shortLbl)}</text>`;
         }
       }
 
