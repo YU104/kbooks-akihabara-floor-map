@@ -1848,15 +1848,24 @@
       if (dashWorld) { ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     };
 
-    // 背景
-    ctx.fillStyle = "#DCE6E8";
+    // 背景（上品な建築スタジオ風グラデーション）
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+    bgGrad.addColorStop(0, "#D3E0E4");
+    bgGrad.addColorStop(0.55, "#E2ECEF");
+    bgGrad.addColorStop(1, "#CBD9DE");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, cw, ch);
 
-    // 1. 店舗風の茶色フロアタイル床（外周ソフトシャドウ＋上品なライトブラウン市松）
-    drawPoly([[260, 260, -80], [CANVAS_W + 260, 260, -80], [CANVAS_W + 260, CANVAS_H + 260, -80], [260, CANVAS_H + 260, -80]], "rgba(15,23,42,0.14)", null, 0);
-    drawPoly([[0, 0, 0], [CANVAS_W, 0, 0], [CANVAS_W, CANVAS_H, 0], [0, CANVAS_H, 0]], "#DFCBB0", "#6B4E31", 90);
+    // 1. 店舗フロアのスラブ基礎（厚みのある建築模型ベース）＋茶色フロアタイル床
+    const slabH = -220;
+    drawPoly([[380, 380, slabH - 120], [CANVAS_W + 380, 380, slabH - 120], [CANVAS_W + 380, CANVAS_H + 380, slabH - 120], [380, CANVAS_H + 380, slabH - 120]], "rgba(15,23,42,0.18)", null, 0);
+    const slabXFace = sinY > 0 ? CANVAS_W : 0;
+    const slabYFace = cosY > 0 ? CANVAS_H : 0;
+    drawPoly([[slabXFace, 0, slabH], [slabXFace, CANVAS_H, slabH], [slabXFace, CANVAS_H, 0], [slabXFace, 0, 0]], "#8C735B", "#5C4735", 32);
+    drawPoly([[0, slabYFace, slabH], [CANVAS_W, slabYFace, slabH], [CANVAS_W, slabYFace, 0], [0, slabYFace, 0]], "#735C47", "#4A3828", 32);
+    drawPoly([[0, 0, 0], [CANVAS_W, 0, 0], [CANVAS_W, CANVAS_H, 0], [0, CANVAS_H, 0]], "#E2D0B7", "#6B4E31", 80);
     const tileS = 2000;
-    ctx.fillStyle = "#D4BC9C";
+    ctx.fillStyle = "#D6BFA0";
     for (let gx = 0; gx < CANVAS_W; gx += tileS) {
       const xEnd = Math.min(CANVAS_W, gx + tileS);
       const ix = Math.round(gx / tileS);
@@ -1872,8 +1881,8 @@
         }
       }
     }
-    ctx.strokeStyle = "rgba(120,88,52,0.26)";
-    ctx.lineWidth = Math.max(0.6, 22 * fit);
+    ctx.strokeStyle = "rgba(110,78,46,0.24)";
+    ctx.lineWidth = Math.max(0.6, 20 * fit);
     ctx.beginPath();
     for (let gx = tileS; gx < CANVAS_W; gx += tileS) {
       const a = project(gx, 0, 0), b = project(gx, CANVAS_H, 0);
@@ -2138,20 +2147,40 @@
         const tPosIsNear = horizontal ? showPosX : showPosY;
 
         const drawStairRail = (rSide, isNear) => {
-          const ts = [0, deckPad, 1 - deckPad * 0.35, 1];
+          // 入口踊り場（このフロアへ乗り降りする平らな部分）には余計な手すりを伸ばさず、
+          // 階段の段差区間（上り）または吹き抜け開口部（下り）だけに手すりを配置
+          const tStart = floorAtZero ? deckPad : 0.02;
+          const tEnd = floorAtZero ? 0.98 : (1 - deckPad);
+          const ts = !isLower
+            ? (floorAtZero ? [tStart, 1 - deckPad * 0.3, 0.99] : [0.01, deckPad * 0.3, tEnd])
+            : [tStart, (tStart + tEnd) * 0.5, tEnd];
           const basePts = ts.map(t => ptAt(t, rSide, isLower ? 0 : heightAt(t)));
           const topPts = ts.map(t => ptAt(t, rSide, (isLower ? 0 : heightAt(t)) + railH));
           if (!isLower) {
             const underPts = ts.map(t => ptAt(t, rSide, Math.max(0, heightAt(t) - 240)));
             drawPoly([...basePts, ...underPts.slice().reverse()], isNear ? "#64748B" : "#475569", "#1E293B", 18);
           }
-          for (const st of [0.06, 0.36, 0.66, 0.94]) {
+          // 支柱（均等配置）
+          for (let p = 0; p < 4; p++) {
+            const st = tStart + (tEnd - tStart) * (p / 3);
             const zb = isLower ? 0 : heightAt(st);
             drawLine3d(ptAt(st, rSide, zb), ptAt(st, rSide, zb + railH), "#334155", 22);
           }
-          drawPolyline3d(ts.map(t => ptAt(t, rSide, (isLower ? 0 : heightAt(t)) + railH * 0.52)), "#94A3B8", 16);
-          drawPolyline3d(topPts, "#CBD5E1", 38);
+          // 中間横桟（2本）＋ステンレス上部手すりパイプ＋ハイライト
+          drawPolyline3d(ts.map(t => ptAt(t, rSide, (isLower ? 0 : heightAt(t)) + railH * 0.42)), "#94A3B8", 14);
+          drawPolyline3d(ts.map(t => ptAt(t, rSide, (isLower ? 0 : heightAt(t)) + railH * 0.72)), "#94A3B8", 14);
+          drawPolyline3d(topPts, "#E2E8F0", 40);
           drawPolyline3d(topPts, "#475569", 12);
+        };
+        const drawPitEndGuard = (tEndPos) => {
+          // 下り階段の吹き抜け奥側（転落防止エンド手すり・入口踊り場とは反対側）
+          for (const sr of [0.03, 0.35, 0.65, 0.97]) {
+            drawLine3d(ptAt(tEndPos, sr, 0), ptAt(tEndPos, sr, railH), "#334155", 22);
+          }
+          drawLine3d(ptAt(tEndPos, 0.03, railH * 0.42), ptAt(tEndPos, 0.97, railH * 0.42), "#94A3B8", 14);
+          drawLine3d(ptAt(tEndPos, 0.03, railH * 0.72), ptAt(tEndPos, 0.97, railH * 0.72), "#94A3B8", 14);
+          drawLine3d(ptAt(tEndPos, 0.03, railH), ptAt(tEndPos, 0.97, railH), "#E2E8F0", 40);
+          drawLine3d(ptAt(tEndPos, 0.03, railH), ptAt(tEndPos, 0.97, railH), "#475569", 12);
         };
 
         if (!isLower) {
@@ -2177,8 +2206,11 @@
           drawStairRail(nearR, true);
         } else {
           const pitT0 = floorAtZero ? deckPad : 0.02, pitT1 = floorAtZero ? 0.98 : (1 - deckPad);
+          const deepEndT = floorAtZero ? pitT1 : pitT0;
+          const deepEndIsNear = horizontal ? (floorAtZero ? showPosX : !showPosX) : (floorAtZero ? showPosY : !showPosY);
           const pitPts = [ptAt(pitT0, 0.07, 0), ptAt(pitT0, 0.93, 0), ptAt(pitT1, 0.93, 0), ptAt(pitT1, 0.07, 0)];
           drawStairRail(farR, false);
+          if (!deepEndIsNear) drawPitEndGuard(deepEndT);
           drawPoly([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], "#E2E8F0", "#64748B", 18);
           drawPoly(pitPts, "#1E293B", "#475569", 16);
           ctx.save();
@@ -2204,33 +2236,50 @@
             if (edgeT !== null) drawLine3d(ptAt(edgeT, 0.12, sh), ptAt(edgeT, 0.88, sh), "#334155", 14);
           }
           ctx.restore();
+          if (deepEndIsNear) drawPitEndGuard(deepEndT);
           drawStairRail(nearR, true);
         }
         continue;
       }
 
       if (it.kind === "エレベーター") {
-        const eh = 2600, strokeCol = isHi ? "#F43F5E" : "#134E4A";
-        if (showPosX) {
-          drawPoly([[x1, y0, 0], [x1, y1, 0], [x1, y1, eh], [x1, y0, eh]], "#0F766E", strokeCol, 28);
-        } else {
-          drawPoly([[x0, y0, 0], [x0, y1, 0], [x0, y1, eh], [x0, y0, eh]], "#0F766E", strokeCol, 28);
-          const dy0 = y0 + it.h * 0.16, dy1 = y1 - it.h * 0.16, dym = (dy0 + dy1) / 2, dh = eh * 0.78;
-          drawPoly([[x0, dy0, 0], [x0, dy1, 0], [x0, dy1, dh], [x0, dy0, dh]], "#CBD5E1", "#334155", 22);
-          drawLine3d([x0, dym, 0], [x0, dym, dh], "#334155", 22);
-          const indY0 = y0 + it.h * 0.34, indY1 = y1 - it.h * 0.34;
-          drawPoly([[x0, indY0, eh * 0.83], [x0, indY1, eh * 0.83], [x0, indY1, eh * 0.93], [x0, indY0, eh * 0.93]], "#0F172A", "#64748B", 14);
-          const led = project(x0, (indY0 + indY1) / 2, eh * 0.88);
-          ctx.beginPath(); ctx.arc(led[0], led[1], Math.max(1.8, 52 * fit), 0, Math.PI * 2); ctx.fillStyle = "#FACC15"; ctx.fill();
+        const eh = 2650, strokeCol = isHi ? "#F43F5E" : "#134E4A";
+        // 側面（金属化粧パネル＋下部幅木＋ステンレス両開きドア＋呼び出しボタン＋デジタル階数表示）
+        const xFaceEv = showPosX ? x1 : x0;
+        const yFaceEv = showPosY ? y1 : y0;
+        drawPoly([[xFaceEv, y0, 0], [xFaceEv, y1, 0], [xFaceEv, y1, eh], [xFaceEv, y0, eh]], showPosX ? "#0F766E" : "#115E59", strokeCol, 28);
+        drawPoly([[xFaceEv, y0, 0], [xFaceEv, y1, 0], [xFaceEv, y1, 160], [xFaceEv, y0, 160]], "#1E293B", null, 0);
+        if (!showPosX) {
+          // 店内側ドア面：ステンレス三方枠＋両開き光沢ドア＋斜め反射＋階数インジケーター＋呼出ボタン
+          const dy0 = y0 + it.h * 0.14, dy1 = y1 - it.h * 0.14, dym = (dy0 + dy1) / 2, dh = eh * 0.78;
+          drawPoly([[x0, dy0 - 70, 0], [x0, dy1 + 70, 0], [x0, dy1 + 70, dh + 70], [x0, dy0 - 70, dh + 70]], "#475569", "#1E293B", 18);
+          drawPoly([[x0, dy0, 0], [x0, dy1, 0], [x0, dy1, dh], [x0, dy0, dh]], "#CBD5E1", "#334155", 18);
+          // ドアの光沢ハイライト帯
+          drawPoly([[x0, dy0 + (dy1 - dy0) * 0.12, dh * 0.15], [x0, dy0 + (dy1 - dy0) * 0.28, dh * 0.15], [x0, dy0 + (dy1 - dy0) * 0.28, dh * 0.88], [x0, dy0 + (dy1 - dy0) * 0.12, dh * 0.88]], "rgba(255,255,255,0.35)", null, 0);
+          drawPoly([[x0, dym + (dy1 - dy0) * 0.10, dh * 0.15], [x0, dym + (dy1 - dy0) * 0.24, dh * 0.15], [x0, dym + (dy1 - dy0) * 0.24, dh * 0.88], [x0, dym + (dy1 - dy0) * 0.10, dh * 0.88]], "rgba(255,255,255,0.28)", null, 0);
+          drawLine3d([x0, dym, 0], [x0, dym, dh], "#1E293B", 24);
+          // 上部デジタル階数表示パネル
+          const indY0 = y0 + it.h * 0.30, indY1 = y1 - it.h * 0.30;
+          drawPoly([[x0, indY0, eh * 0.83], [x0, indY1, eh * 0.83], [x0, indY1, eh * 0.94], [x0, indY0, eh * 0.94]], "#0F172A", "#64748B", 16);
+          const led1 = project(x0, (indY0 + indY1) / 2 - it.h * 0.06, eh * 0.885);
+          const led2 = project(x0, (indY0 + indY1) / 2 + it.h * 0.06, eh * 0.885);
+          ctx.beginPath(); ctx.arc(led1[0], led1[1], Math.max(1.8, 44 * fit), 0, Math.PI * 2); ctx.fillStyle = "#FACC15"; ctx.fill();
+          ctx.beginPath(); ctx.arc(led2[0], led2[1], Math.max(1.6, 36 * fit), 0, Math.PI * 2); ctx.fillStyle = "#38BDF8"; ctx.fill();
+          // 呼び出しボタン盤（右側）
+          const btnY = dy1 + 110;
+          if (btnY < y1 - 40) {
+            drawPoly([[x0, btnY - 35, eh * 0.36], [x0, btnY + 35, eh * 0.36], [x0, btnY + 35, eh * 0.50], [x0, btnY - 35, eh * 0.50]], "#94A3B8", "#334155", 12);
+          }
         }
-        if (showPosY) drawPoly([[x0, y1, 0], [x1, y1, 0], [x1, y1, eh], [x0, y1, eh]], "#115E59", strokeCol, 28);
-        else drawPoly([[x0, y0, 0], [x1, y0, 0], [x1, y0, eh], [x0, y0, eh]], "#115E59", strokeCol, 28);
+        drawPoly([[x0, yFaceEv, 0], [x1, yFaceEv, 0], [x1, yFaceEv, eh], [x0, yFaceEv, eh]], "#0E524E", strokeCol, 28);
+        drawPoly([[x0, yFaceEv, 0], [x1, yFaceEv, 0], [x1, yFaceEv, 160], [x0, yFaceEv, 160]], "#1E293B", null, 0);
+        // 天面（屋上ハッチ枠＋EVサイン）
         drawPoly([[x0, y0, eh], [x1, y0, eh], [x1, y1, eh], [x0, y1, eh]], "#0D9488", strokeCol, isHi ? 90 : 34);
-        drawPoly([[x0 + it.w * 0.16, y0 + it.h * 0.16, eh], [x1 - it.w * 0.16, y0 + it.h * 0.16, eh], [x1 - it.w * 0.16, y1 - it.h * 0.16, eh], [x0 + it.w * 0.16, y1 - it.h * 0.16, eh]], "#5EEAD4", "#0F766E", 18);
-        const topC = project(it.cx, it.cy, eh);
-        ctx.font = `900 ${Math.max(9, Math.round(360 * fit))}px sans-serif`;
+        drawPoly([[x0 + it.w * 0.12, y0 + it.h * 0.12, eh + 40], [x1 - it.w * 0.12, y0 + it.h * 0.12, eh + 40], [x1 - it.w * 0.12, y1 - it.h * 0.12, eh + 40], [x0 + it.w * 0.12, y1 - it.h * 0.12, eh + 40]], "#5EEAD4", "#0F766E", 20);
+        const topC = project(it.cx, it.cy, eh + 40);
+        ctx.font = `900 ${Math.max(9, Math.round(350 * fit))}px sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.lineWidth = Math.max(2, 60 * fit);
+        ctx.lineWidth = Math.max(2, 58 * fit);
         ctx.strokeStyle = "#FFFFFF";
         ctx.strokeText("EV", topC[0], topC[1]);
         ctx.fillStyle = "#0F2933";
@@ -2238,45 +2287,159 @@
         continue;
       }
 
-      // 棚（見やすい灰色スチール什器＋上品な棚段ライン＋作品看板ヘッダー）＆その他設備
-      let top = "#94A3B8", s1 = "#7B8B9E", s2 = "#64748B", ed = isHi ? "#F43F5E" : "#334155";
+      // リアルな3D什器モデリング（棚・柱・レジ・買い取り・作業カウンター・壁）
+      const xFace = showPosX ? x1 : x0;
+      const yFace = showPosY ? y1 : y0;
+
       if (it.kind === "棚") {
         const isLow = it.heightMode === "half" || it.heightMode === "counter";
-        top = it.palette ? it.palette.fill : (isLow ? "#CBD5E1" : "#94A3B8");
-        s1 = isLow ? "#B0BCCB" : "#7B8B9E";
-        s2 = isLow ? "#94A3B8" : "#64748B";
-        ed = isHi ? "#F43F5E" : (it.palette ? it.palette.stroke : "#334155");
-      } else if (it.kind === "柱") { top = "#274C60"; s1 = "#264253"; s2 = "#193444"; ed = "#173947"; }
-      else if (it.kind === "レジ・カウンター") { top = "#EFBC6B"; s1 = "#D8A455"; s2 = "#B9853B"; ed = "#7C5618"; }
-      else if (it.kind === "買い取りカウンター") { top = "#EA7C46"; s1 = "#CF6633"; s2 = "#B04E20"; ed = "#7C2D12"; }
-      else if (it.kind === "作業カウンター") { top = "#D9C7A3"; s1 = "#C4B08A"; s2 = "#A6926E"; ed = "#7A6A4E"; }
-      else if (it.kind === "その他") { top = "#475569"; s1 = "#334155"; s2 = "#1E293B"; ed = "#1E293B"; }
+        const topCol = isHi ? "#F43F5E" : (it.palette ? it.palette.fill : (isLow ? "#CBD5E1" : "#94A3B8"));
+        const s1 = isLow ? "#B8C4D3" : "#8292A6";
+        const s2 = isLow ? "#9AA8B9" : "#67778B";
+        const ed = isHi ? "#F43F5E" : (it.palette ? it.palette.stroke : "#334155");
+        const baseH = Math.min(200, h * 0.14);
 
-      // X側面
-      const xFace = showPosX ? x1 : x0;
-      drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h], [xFace, y0, h]], s1, ed, 24);
-      // Y側面
-      const yFace = showPosY ? y1 : y0;
-      drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h], [x0, yFace, h]], s2, ed, 24);
+        // 本体側面
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h], [xFace, y0, h]], s1, ed, 20);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h], [x0, yFace, h]], s2, ed, 20);
 
-      // 棚には上品なワイヤー段差ライン（2本）＋作品割当時の上部カラー看板を描画
-      if (it.kind === "棚") {
-        if (state.zoom3d >= 0.85) {
-          drawLine3d([xFace, y0, h * 0.36], [xFace, y1, h * 0.36], "rgba(100,116,139,0.28)", 12);
-          drawLine3d([xFace, y0, h * 0.68], [xFace, y1, h * 0.68], "rgba(100,116,139,0.28)", 12);
-          drawLine3d([x0, yFace, h * 0.36], [x1, yFace, h * 0.36], "rgba(100,116,139,0.28)", 12);
-          drawLine3d([x0, yFace, h * 0.68], [x1, yFace, h * 0.68], "rgba(100,116,139,0.28)", 12);
+        // 下部スチール蹴込みベース台
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, baseH], [xFace, y0, baseH]], "#334155", null, 0);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, baseH], [x0, yFace, baseH]], "#1E293B", null, 0);
+
+        // 棚板ライン（リアルなゴンドラ什器の段差表現）
+        const tiers = isLow ? [0.48, 0.78] : [0.34, 0.56, 0.78];
+        for (const tRatio of tiers) {
+          const tz = h * tRatio;
+          drawLine3d([xFace, y0, tz], [xFace, y1, tz], "rgba(30,41,59,0.42)", 15);
+          drawLine3d([xFace, y0, tz + 24], [xFace, y1, tz + 24], "rgba(255,255,255,0.28)", 10);
+          drawLine3d([x0, yFace, tz], [x1, yFace, tz], "rgba(15,23,42,0.48)", 15);
+          drawLine3d([x0, yFace, tz + 24], [x1, yFace, tz + 24], "rgba(255,255,255,0.22)", 10);
         }
-        if (it.palette || isHi) {
-          const hdrCol1 = isHi ? "#F43F5E" : it.palette.fill;
-          const hdrCol2 = isHi ? "#E11D48" : it.palette.stroke;
-          drawPoly([[xFace, y0, h * 0.78], [xFace, y1, h * 0.78], [xFace, y1, h], [xFace, y0, h]], hdrCol1, ed, 16);
-          drawPoly([[x0, yFace, h * 0.78], [x1, yFace, h * 0.78], [x1, yFace, h], [x0, yFace, h]], hdrCol2, ed, 16);
+
+        // ズームイン時の高精細ディテール（スチール支柱＋ワイヤーネット格子＋陳列シルエット）
+        if (state.zoom3d >= 1.05) {
+          const isLongX = it.w >= it.h;
+          const longLen = isLongX ? it.w : it.h;
+          const cols = Math.min(6, Math.max(2, Math.round(longLen / 420)));
+          for (let c = 1; c < cols; c++) {
+            const frac = c / cols;
+            if (isLongX) {
+              const px = x0 + it.w * frac;
+              drawLine3d([px, yFace, baseH], [px, yFace, h * 0.82], "rgba(15,23,42,0.26)", 10);
+            } else {
+              const py = y0 + it.h * frac;
+              drawLine3d([xFace, py, baseH], [xFace, py, h * 0.82], "rgba(15,23,42,0.24)", 10);
+            }
+          }
+          // 棚上の陳列グッズ表現（淡いパッケージの彩り）
+          const itemTint = it.palette ? it.palette.fill : "rgba(226,232,240,0.42)";
+          for (let ti = 0; ti < tiers.length - 1; ti++) {
+            const z0t = h * tiers[ti] + 35, z1t = h * (tiers[ti] + 0.13);
+            if (isLongX) {
+              drawPoly([[x0 + it.w * 0.08, yFace, z0t], [x1 - it.w * 0.08, yFace, z0t], [x1 - it.w * 0.08, yFace, z1t], [x0 + it.w * 0.08, yFace, z1t]], itemTint, null, 0);
+            } else {
+              drawPoly([[xFace, y0 + it.h * 0.08, z0t], [xFace, y1 - it.h * 0.08, z0t], [xFace, y1 - it.h * 0.08, z1t], [xFace, y0 + it.h * 0.08, z1t]], itemTint, null, 0);
+            }
+          }
         }
+
+        // 上部POP看板帯（作品割当時は作品カラー、未割当時はダークスチール帯）
+        const hdrZ = h * 0.84;
+        const hdr1 = isHi ? "#F43F5E" : (it.palette ? it.palette.fill : "#475569");
+        const hdr2 = isHi ? "#E11D48" : (it.palette ? it.palette.stroke : "#334155");
+        drawPoly([[xFace, y0, hdrZ], [xFace, y1, hdrZ], [xFace, y1, h], [xFace, y0, h]], hdr1, ed, 14);
+        drawPoly([[x0, yFace, hdrZ], [x1, yFace, hdrZ], [x1, yFace, h], [x0, yFace, h]], hdr2, ed, 14);
+
+        // 上面（低棚はガラスショーケース風の光沢ハイライト付き）
+        drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], topCol, ed, isHi ? 85 : 24);
+        if (isLow && !isHi) {
+          drawPoly([[x0 + it.w * 0.1, y0 + it.h * 0.1, h + 6], [x1 - it.w * 0.1, y0 + it.h * 0.1, h + 6], [x1 - it.w * 0.1, y1 - it.h * 0.1, h + 6], [x0 + it.w * 0.1, y1 - it.h * 0.1, h + 6]], "rgba(255,255,255,0.34)", "rgba(148,163,184,0.5)", 12);
+        }
+        continue;
       }
 
-      // 上面
-      drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], isHi ? "#F43F5E" : top, ed, isHi ? 85 : 28);
+      if (it.kind === "レジ・カウンター" || it.kind === "買い取りカウンター" || it.kind === "作業カウンター") {
+        const isPay = it.kind === "レジ・カウンター";
+        const isBuy = it.kind === "買い取りカウンター";
+        const topC = isHi ? "#F43F5E" : (isPay ? "#F5CA7B" : (isBuy ? "#F28B54" : "#DFCFAF"));
+        const body1 = isPay ? "#D49B48" : (isBuy ? "#CE622E" : "#C2AD87");
+        const body2 = isPay ? "#B37E32" : (isBuy ? "#AC4A1B" : "#A38E69");
+        const ed = isHi ? "#F43F5E" : (isPay ? "#7C5618" : (isBuy ? "#7C2D12" : "#6E5E44"));
+        const topThick = 110;
+        const kickH = 140;
+
+        // 本体キャビネット＋蹴込み台座＋天板エッジ
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h - topThick], [xFace, y0, h - topThick]], body1, ed, 20);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h - topThick], [x0, yFace, h - topThick]], body2, ed, 20);
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, kickH], [xFace, y0, kickH]], "#292524", null, 0);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, kickH], [x0, yFace, kickH]], "#1C1917", null, 0);
+        // 天板側面（厚めのカウンター天板）
+        drawPoly([[xFace, y0, h - topThick], [xFace, y1, h - topThick], [xFace, y1, h], [xFace, y0, h]], topC, ed, 18);
+        drawPoly([[x0, yFace, h - topThick], [x1, yFace, h - topThick], [x1, yFace, h], [x0, yFace, h]], body1, ed, 18);
+        // 天面＋光沢ハイライト
+        drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], topC, ed, isHi ? 85 : 24);
+        drawLine3d([x0 + it.w * 0.06, y0 + it.h * 0.06, h + 8], [x1 - it.w * 0.06, y0 + it.h * 0.06, h + 8], "rgba(255,255,255,0.45)", 16);
+
+        // レジ＆買い取りカウンター上部のリアル備品（POSレジモニター・アクリル仕切り）
+        if (isPay || isBuy) {
+          const isLongX = it.w >= it.h;
+          const units = Math.max(1, Math.min(3, Math.round((isLongX ? it.w : it.h) / 1400)));
+          for (let u = 0; u < units; u++) {
+            const frac = (u + 0.5) / units;
+            const mx = isLongX ? (x0 + it.w * frac) : it.cx;
+            const my = isLongX ? it.cy : (y0 + it.h * frac);
+            const mw = isLongX ? Math.min(360, it.w * 0.22) : Math.min(240, it.w * 0.36);
+            const mh = isLongX ? Math.min(240, it.h * 0.36) : Math.min(360, it.h * 0.22);
+            const monH = 340;
+            // POS端末ベース＋黒モニター
+            drawPoly([[mx - mw * 0.5, my - mh * 0.5, h], [mx + mw * 0.5, my - mh * 0.5, h], [mx + mw * 0.5, my + mh * 0.5, h], [mx - mw * 0.5, my + mh * 0.5, h]], "#334155", "#0F172A", 14);
+            const monZ0 = h + 80, monZ1 = h + monH;
+            if (isLongX) {
+              drawPoly([[mx - mw * 0.45, my, monZ0], [mx + mw * 0.45, my, monZ0], [mx + mw * 0.45, my, monZ1], [mx - mw * 0.45, my, monZ1]], "#0F172A", "#475569", 14);
+              drawPoly([[mx - mw * 0.38, my, monZ0 + 35], [mx + mw * 0.38, my, monZ0 + 35], [mx + mw * 0.38, my, monZ1 - 35], [mx - mw * 0.38, my, monZ1 - 35]], isPay ? "#38BDF8" : "#FDBA74", null, 0);
+            } else {
+              drawPoly([[mx, my - mh * 0.45, monZ0], [mx, my + mh * 0.45, monZ0], [mx, my + mh * 0.45, monZ1], [mx, my - mh * 0.45, monZ1]], "#0F172A", "#475569", 14);
+              drawPoly([[mx, my - mh * 0.38, monZ0 + 35], [mx, my + mh * 0.38, monZ0 + 35], [mx, my + mh * 0.38, monZ1 - 35], [mx, my - mh * 0.38, monZ1 - 35]], isPay ? "#38BDF8" : "#FDBA74", null, 0);
+            }
+          }
+          // 買い取りカウンターは窓口間の半透明アクリルパーティションを追加
+          if (isBuy && units >= 1) {
+            const partH = 440;
+            if (isLongX) {
+              drawPoly([[x0 + it.w * 0.04, it.cy, h], [x1 - it.w * 0.04, it.cy, h], [x1 - it.w * 0.04, it.cy, h + partH], [x0 + it.w * 0.04, it.cy, h + partH]], "rgba(224,242,254,0.38)", "rgba(148,163,184,0.7)", 12);
+            } else {
+              drawPoly([[it.cx, y0 + it.h * 0.04, h], [it.cx, y1 - it.h * 0.04, h], [it.cx, y1 - it.h * 0.04, h + partH], [it.cx, y0 + it.h * 0.04, h + partH]], "rgba(224,242,254,0.38)", "rgba(148,163,184,0.7)", 12);
+            }
+          }
+        }
+        continue;
+      }
+
+      if (it.kind === "柱") {
+        // 商業ビルのリアル構造柱（下部金属幅木＋化粧パネル目地＋上部見切りキャップ）
+        const ed = "#173947";
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h], [xFace, y0, h]], "#2D5266", ed, 24);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h], [x0, yFace, h]], "#1E3C4D", ed, 24);
+        // 下部幅木＆上部キャップ
+        drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, 220], [xFace, y0, 220]], "#0F172A", null, 0);
+        drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, 220], [x0, yFace, 220]], "#0F172A", null, 0);
+        drawPoly([[xFace, y0, h - 180], [xFace, y1, h - 180], [xFace, y1, h], [xFace, y0, h]], "#3B667D", null, 0);
+        drawPoly([[x0, yFace, h - 180], [x1, yFace, h - 180], [x1, yFace, h], [x0, yFace, h]], "#294B5E", null, 0);
+        // 中間化粧目地ライン
+        drawLine3d([xFace, y0, h * 0.5], [xFace, y1, h * 0.5], "rgba(15,23,42,0.38)", 16);
+        drawLine3d([x0, yFace, h * 0.5], [x1, yFace, h * 0.5], "rgba(15,23,42,0.45)", 16);
+        drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], "#3A657A", ed, 26);
+        continue;
+      }
+
+      // その他（壁パーティション：幅木＋アルミ笠木）
+      const topW = "#526377", s1W = "#3B4B5E", s2W = "#273545", edW = isHi ? "#F43F5E" : "#1E293B";
+      drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h], [xFace, y0, h]], s1W, edW, 22);
+      drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h], [x0, yFace, h]], s2W, edW, 22);
+      drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, 150], [xFace, y0, 150]], "#1E293B", null, 0);
+      drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, 150], [x0, yFace, 150]], "#0F172A", null, 0);
+      drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], isHi ? "#F43F5E" : topW, edW, isHi ? 85 : 26);
     }
 
     // 5. 経路ガイドライン（ONのとき）＆ 検索ヒット時の立体ティアドロップピン
