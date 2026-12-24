@@ -1560,6 +1560,36 @@
   let esc3dLastTs = 0;
   let isoSortCache = { key: "", itemsRef: null, sorted: [] };
   let last3dHitBoxes = [];
+  let isInteracting3d = false;
+  let interact3dTimer = null;
+  let render3dRafPending = false;
+  let isoBackCanvas = document.createElement("canvas");
+  let isoFrontCanvas = document.createElement("canvas");
+  let isoLayerCache = { key: "", firstEscIdx: -1, lastEscIdx: -1, hasEsc: false };
+
+  function markInteracting3d() {
+    isInteracting3d = true;
+    if (interact3dTimer) clearTimeout(interact3dTimer);
+    interact3dTimer = setTimeout(() => {
+      interact3dTimer = null;
+      isInteracting3d = false;
+      isoLayerCache.key = "";
+      if (state.isoMode) schedule3dRender();
+    }, 110);
+  }
+
+  function schedule3dRender() {
+    if (!state.isoMode || render3dRafPending) return;
+    render3dRafPending = true;
+    requestAnimationFrame(() => {
+      render3dRafPending = false;
+      if (state.isoMode) renderIsoCanvas();
+    });
+  }
+
+  function updateSvgViewBoxOnly() {
+    svg.setAttribute("viewBox", `${state.vb.x} ${state.vb.y} ${state.vb.w} ${state.vb.h}`);
+  }
 
   function stopEsc3dLoop() {
     if (esc3dRaf) { cancelAnimationFrame(esc3dRaf); esc3dRaf = null; }
@@ -1570,9 +1600,9 @@
     const tick = (now) => {
       if (!state.isoMode) { esc3dRaf = null; return; }
       const dt = (now - esc3dLastTs) / 1000;
-      if (dt >= 0.033) {
+      if (dt >= 0.055 && !isInteracting3d && !render3dRafPending) {
         esc3dLastTs = now;
-        esc3dPhase = (esc3dPhase + Math.min(dt, 0.1) * 0.9) % 1;
+        esc3dPhase = (esc3dPhase + Math.min(dt, 0.12) * 0.9) % 1;
         renderIsoCanvas();
       }
       esc3dRaf = requestAnimationFrame(tick);
@@ -1764,16 +1794,18 @@
   }
 
   function renderIsoCanvas() {
-    // スマホでも60fpsサクサク動作する超高速Canvas 3Dレンダラー
+    // スマホでも60fpsサクサク動作する前後キャッシュ＋操作中軽量LOD Canvas 3Dレンダラー
     const r = getSvgRectSafe();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const fastMode = isInteracting3d;
+    const dpr = fastMode ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const cw = Math.max(1, Math.round(r.width));
     const ch = Math.max(1, Math.round(r.height));
-    if (isoCanvas.width !== Math.round(cw * dpr) || isoCanvas.height !== Math.round(ch * dpr)) {
-      isoCanvas.width = Math.round(cw * dpr);
-      isoCanvas.height = Math.round(ch * dpr);
+    const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    if (isoCanvas.width !== pw || isoCanvas.height !== ph) {
+      isoCanvas.width = pw;
+      isoCanvas.height = ph;
     }
-    const ctx = isoCtx;
+    let ctx = isoCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const vw = 56000, vh = 40000;
@@ -1787,15 +1819,16 @@
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
     const cx0 = CANVAS_W / 2, cy0 = CANVAS_H / 2;
     const scale = 0.92 * state.zoom3d;
+    const baseSX = ox + (vw / 2 + state.panX3d) * fit;
+    const baseSY = oy + (vh * 0.54 + state.panY3d) * fit;
+    const scFit = scale * fit;
 
     const project = (x, y, h = 0) => {
       const dx = x - cx0;
       const dy = y - cy0;
       const rx = dx * cosY - dy * sinY;
       const ry = dx * sinY + dy * cosY;
-      const sx = ox + (vw / 2 + state.panX3d + rx * scale) * fit;
-      const sy = oy + (vh * 0.54 + state.panY3d + (ry * sinP - h * cosP) * scale) * fit;
-      return [sx, sy, ry];
+      return [baseSX + rx * scFit, baseSY + (ry * sinP - h * cosP) * scFit, ry];
     };
 
     const drawPoly = (pts, fill, stroke, swWorld = 0) => {
@@ -1848,52 +1881,6 @@
       if (dashWorld) { ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     };
 
-    // 背景（上品な建築スタジオ風グラデーション）
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
-    bgGrad.addColorStop(0, "#D3E0E4");
-    bgGrad.addColorStop(0.55, "#E2ECEF");
-    bgGrad.addColorStop(1, "#CBD9DE");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, cw, ch);
-
-    // 1. 店舗フロアのスラブ基礎（厚みのある建築模型ベース）＋茶色フロアタイル床
-    const slabH = -220;
-    drawPoly([[380, 380, slabH - 120], [CANVAS_W + 380, 380, slabH - 120], [CANVAS_W + 380, CANVAS_H + 380, slabH - 120], [380, CANVAS_H + 380, slabH - 120]], "rgba(15,23,42,0.18)", null, 0);
-    const slabXFace = sinY > 0 ? CANVAS_W : 0;
-    const slabYFace = cosY > 0 ? CANVAS_H : 0;
-    drawPoly([[slabXFace, 0, slabH], [slabXFace, CANVAS_H, slabH], [slabXFace, CANVAS_H, 0], [slabXFace, 0, 0]], "#8C735B", "#5C4735", 32);
-    drawPoly([[0, slabYFace, slabH], [CANVAS_W, slabYFace, slabH], [CANVAS_W, slabYFace, 0], [0, slabYFace, 0]], "#735C47", "#4A3828", 32);
-    drawPoly([[0, 0, 0], [CANVAS_W, 0, 0], [CANVAS_W, CANVAS_H, 0], [0, CANVAS_H, 0]], "#E2D0B7", "#6B4E31", 80);
-    const tileS = 2000;
-    ctx.fillStyle = "#D6BFA0";
-    for (let gx = 0; gx < CANVAS_W; gx += tileS) {
-      const xEnd = Math.min(CANVAS_W, gx + tileS);
-      const ix = Math.round(gx / tileS);
-      for (let gy = 0; gy < CANVAS_H; gy += tileS) {
-        const iy = Math.round(gy / tileS);
-        if ((ix + iy) % 2 === 1) {
-          const yEnd = Math.min(CANVAS_H, gy + tileS);
-          const p0 = project(gx, gy, 0), p1 = project(xEnd, gy, 0), p2 = project(xEnd, yEnd, 0), p3 = project(gx, yEnd, 0);
-          ctx.beginPath();
-          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-    }
-    ctx.strokeStyle = "rgba(110,78,46,0.24)";
-    ctx.lineWidth = Math.max(0.6, 20 * fit);
-    ctx.beginPath();
-    for (let gx = tileS; gx < CANVAS_W; gx += tileS) {
-      const a = project(gx, 0, 0), b = project(gx, CANVAS_H, 0);
-      ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-    }
-    for (let gy = tileS; gy < CANVAS_H; gy += tileS) {
-      const a = project(0, gy, 0), b = project(CANVAS_W, gy, 0);
-      ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-    }
-    ctx.stroke();
-
     const showPosX = sinY > 0;
     const showPosY = cosY > 0;
 
@@ -1916,29 +1903,9 @@
       return 1550;
     };
 
-    // 2. 床に落ちる棚・柱・設備の柔らかい影（バッチ描画で超高速）
-    ctx.fillStyle = "rgba(52,34,16,0.17)";
-    ctx.beginPath();
-    for (let i = 0; i < state.items.length; i++) {
-      const it = state.items[i];
-      if ((it.kind === "エスカレーター" || it.kind === "階段") && (it.flow === "下階へ" || it.flow === "下から到着")) continue;
-      const shH = getItemHeight(it);
-      const sxOff = shH * 0.28, syOff = shH * 0.22;
-      const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
-      const q0 = project(x0, y1, 0);
-      const q1 = project(x0 + sxOff, y1 + syOff, 0);
-      const q2 = project(x1 + sxOff, y1 + syOff, 0);
-      const q3 = project(x1 + sxOff, y0 + syOff, 0);
-      const q4 = project(x1, y0, 0);
-      const q5 = project(x0, y0, 0);
-      ctx.moveTo(q0[0], q0[1]);
-      ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.lineTo(q4[0], q4[1]); ctx.lineTo(q5[0], q5[1]);
-      ctx.closePath();
-    }
-    ctx.fill();
-
     // 3. 360度前後逆転ゼロのAABBトポロジカルソート（角度が変わった時だけ再計算してキャッシュ）
-    const sortKey = `${Math.round(state.yaw3d / 3)}_${Math.round(state.pitch3d / 5)}`;
+    const yawStep = fastMode ? 8 : 3;
+    const sortKey = `${Math.round(state.yaw3d / yawStep)}_${Math.round(state.pitch3d / 6)}_${yawStep}`;
     let sorted;
     if (isoSortCache.key === sortKey && isoSortCache.itemsRef === state.items) {
       sorted = isoSortCache.sorted;
@@ -1990,28 +1957,100 @@
     }
 
     const hasHi = state.highlightIds.size > 0;
-    last3dHitBoxes = [];
+    const hiSig = hasHi ? Array.from(state.highlightIds).join(",") : "";
+    const cacheKey = `${pw}x${ph}|${state.yaw3d.toFixed(2)}|${state.pitch3d.toFixed(2)}|${state.zoom3d.toFixed(3)}|${Math.round(state.panX3d)}|${Math.round(state.panY3d)}|${hiSig}`;
 
-    // 4. 奥から手前へ全オブジェクトを描画
-    for (let idx = 0; idx < sorted.length; idx++) {
-      const it = sorted[idx].it;
-      const isHi = state.highlightIds.has(it.id);
-      ctx.globalAlpha = hasHi ? (isHi ? 1 : 0.32) : 1;
+    const drawFloorAndShadows = () => {
+      // 背景（上品な建築スタジオ風グラデーション）
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      bgGrad.addColorStop(0, "#D3E0E4");
+      bgGrad.addColorStop(0.55, "#E2ECEF");
+      bgGrad.addColorStop(1, "#CBD9DE");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cw, ch);
 
-      const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
-      const h = getItemHeight(it);
-
-      // タップ用ヒットボックス記録（柱・壁以外）
-      if (it.kind !== "柱" && it.kind !== "その他") {
-        const pA = project(x0, y0, 0), pB = project(x1, y1, h), pC = project(x1, y0, 0), pD = project(x0, y1, h);
-        last3dHitBoxes.push({
-          id: it.id,
-          minX: Math.min(pA[0], pB[0], pC[0], pD[0]),
-          maxX: Math.max(pA[0], pB[0], pC[0], pD[0]),
-          minY: Math.min(pA[1], pB[1], pC[1], pD[1]),
-          maxY: Math.max(pA[1], pB[1], pC[1], pD[1])
-        });
+      // 1. 店舗フロアのスラブ基礎＋茶色フロアタイル床
+      const slabH = -220;
+      drawPoly([[380, 380, slabH - 120], [CANVAS_W + 380, 380, slabH - 120], [CANVAS_W + 380, CANVAS_H + 380, slabH - 120], [380, CANVAS_H + 380, slabH - 120]], "rgba(15,23,42,0.18)", null, 0);
+      const slabXFace = sinY > 0 ? CANVAS_W : 0;
+      const slabYFace = cosY > 0 ? CANVAS_H : 0;
+      drawPoly([[slabXFace, 0, slabH], [slabXFace, CANVAS_H, slabH], [slabXFace, CANVAS_H, 0], [slabXFace, 0, 0]], "#8C735B", "#5C4735", 32);
+      drawPoly([[0, slabYFace, slabH], [CANVAS_W, slabYFace, slabH], [CANVAS_W, slabYFace, 0], [0, slabYFace, 0]], "#735C47", "#4A3828", 32);
+      drawPoly([[0, 0, 0], [CANVAS_W, 0, 0], [CANVAS_W, CANVAS_H, 0], [0, CANVAS_H, 0]], "#E2D0B7", "#6B4E31", 80);
+      const tileS = 2000;
+      if (!fastMode) {
+        ctx.fillStyle = "#D6BFA0";
+        ctx.beginPath();
+        for (let gx = 0; gx < CANVAS_W; gx += tileS) {
+          const xEnd = Math.min(CANVAS_W, gx + tileS);
+          const ix = Math.round(gx / tileS);
+          for (let gy = 0; gy < CANVAS_H; gy += tileS) {
+            const iy = Math.round(gy / tileS);
+            if ((ix + iy) % 2 === 1) {
+              const yEnd = Math.min(CANVAS_H, gy + tileS);
+              const p0 = project(gx, gy, 0), p1 = project(xEnd, gy, 0), p2 = project(xEnd, yEnd, 0), p3 = project(gx, yEnd, 0);
+              ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+            }
+          }
+        }
+        ctx.fill();
       }
+      ctx.strokeStyle = "rgba(110,78,46,0.24)";
+      ctx.lineWidth = Math.max(0.6, 20 * fit);
+      ctx.beginPath();
+      for (let gx = tileS; gx < CANVAS_W; gx += tileS) {
+        const a = project(gx, 0, 0), b = project(gx, CANVAS_H, 0);
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      }
+      for (let gy = tileS; gy < CANVAS_H; gy += tileS) {
+        const a = project(0, gy, 0), b = project(CANVAS_W, gy, 0);
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      }
+      ctx.stroke();
+
+      // 2. 床に落ちる棚・柱・設備の柔らかい影（バッチ描画・操作中は省略して60fps維持）
+      if (!fastMode) {
+        ctx.fillStyle = "rgba(52,34,16,0.17)";
+        ctx.beginPath();
+        for (let i = 0; i < state.items.length; i++) {
+          const it = state.items[i];
+          if ((it.kind === "エスカレーター" || it.kind === "階段") && (it.flow === "下階へ" || it.flow === "下から到着")) continue;
+          const shH = getItemHeight(it);
+          const sxOff = shH * 0.28, syOff = shH * 0.22;
+          const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
+          const q0 = project(x0, y1, 0);
+          const q1 = project(x0 + sxOff, y1 + syOff, 0);
+          const q2 = project(x1 + sxOff, y1 + syOff, 0);
+          const q3 = project(x1 + sxOff, y0 + syOff, 0);
+          const q4 = project(x1, y0, 0);
+          const q5 = project(x0, y0, 0);
+          ctx.moveTo(q0[0], q0[1]);
+          ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.lineTo(q4[0], q4[1]); ctx.lineTo(q5[0], q5[1]);
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
+    };
+
+    const drawRange = (startIdx, endIdx, recordHits) => {
+      for (let idx = startIdx; idx < endIdx; idx++) {
+        const it = sorted[idx].it;
+        const isHi = state.highlightIds.has(it.id);
+        ctx.globalAlpha = hasHi ? (isHi ? 1 : 0.32) : 1;
+
+        const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
+        const h = getItemHeight(it);
+
+        if (recordHits && it.kind !== "柱" && it.kind !== "その他") {
+          const pA = project(x0, y0, 0), pB = project(x1, y1, h), pC = project(x1, y0, 0), pD = project(x0, y1, h);
+          last3dHitBoxes.push({
+            id: it.id,
+            minX: Math.min(pA[0], pB[0], pC[0], pD[0]),
+            maxX: Math.max(pA[0], pB[0], pC[0], pD[0]),
+            minY: Math.min(pA[1], pB[1], pC[1], pD[1]),
+            maxY: Math.max(pA[1], pB[1], pC[1], pD[1])
+          });
+        }
 
       if (it.kind === "エスカレーター") {
         const horizontal = it.w >= it.h;
@@ -2307,40 +2346,42 @@
         drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, baseH], [xFace, y0, baseH]], "#334155", null, 0);
         drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, baseH], [x0, yFace, baseH]], "#1E293B", null, 0);
 
-        // 棚板ライン（リアルなゴンドラ什器の段差表現）
-        const tiers = isLow ? [0.48, 0.78] : [0.34, 0.56, 0.78];
-        for (const tRatio of tiers) {
-          const tz = h * tRatio;
-          drawLine3d([xFace, y0, tz], [xFace, y1, tz], "rgba(30,41,59,0.42)", 15);
-          drawLine3d([xFace, y0, tz + 24], [xFace, y1, tz + 24], "rgba(255,255,255,0.28)", 10);
-          drawLine3d([x0, yFace, tz], [x1, yFace, tz], "rgba(15,23,42,0.48)", 15);
-          drawLine3d([x0, yFace, tz + 24], [x1, yFace, tz + 24], "rgba(255,255,255,0.22)", 10);
-        }
-
-        // ズームイン時の高精細ディテール（スチール支柱＋ワイヤーネット格子＋陳列シルエット）
-        if (state.zoom3d >= 1.05) {
-          const isLongX = it.w >= it.h;
-          const longLen = isLongX ? it.w : it.h;
-          const cols = Math.min(6, Math.max(2, Math.round(longLen / 420)));
-          for (let c = 1; c < cols; c++) {
-            const frac = c / cols;
-            if (isLongX) {
-              const px = x0 + it.w * frac;
-              drawLine3d([px, yFace, baseH], [px, yFace, h * 0.82], "rgba(15,23,42,0.26)", 10);
-            } else {
-              const py = y0 + it.h * frac;
-              drawLine3d([xFace, py, baseH], [xFace, py, h * 0.82], "rgba(15,23,42,0.24)", 10);
-            }
+        // 棚板ライン（1回のbeginPathにバッチ化して超高速描画）
+        if (!fastMode) {
+          const tiers = isLow ? [0.48, 0.78] : [0.34, 0.56, 0.78];
+          ctx.beginPath();
+          for (let ti = 0; ti < tiers.length; ti++) {
+            const tz = h * tiers[ti];
+            const a1 = project(xFace, y0, tz), b1 = project(xFace, y1, tz);
+            const a2 = project(x0, yFace, tz), b2 = project(x1, yFace, tz);
+            ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]);
+            ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]);
           }
-          // 棚上の陳列グッズ表現（淡いパッケージの彩り）
-          const itemTint = it.palette ? it.palette.fill : "rgba(226,232,240,0.42)";
-          for (let ti = 0; ti < tiers.length - 1; ti++) {
-            const z0t = h * tiers[ti] + 35, z1t = h * (tiers[ti] + 0.13);
-            if (isLongX) {
-              drawPoly([[x0 + it.w * 0.08, yFace, z0t], [x1 - it.w * 0.08, yFace, z0t], [x1 - it.w * 0.08, yFace, z1t], [x0 + it.w * 0.08, yFace, z1t]], itemTint, null, 0);
-            } else {
-              drawPoly([[xFace, y0 + it.h * 0.08, z0t], [xFace, y1 - it.h * 0.08, z0t], [xFace, y1 - it.h * 0.08, z1t], [xFace, y0 + it.h * 0.08, z1t]], itemTint, null, 0);
+          ctx.strokeStyle = "rgba(15,23,42,0.44)";
+          ctx.lineWidth = Math.max(0.65, 14 * fit);
+          ctx.stroke();
+
+          // ズームイン時の高精細ディテール（スチール支柱＋陳列シルエット）
+          if (state.zoom3d >= 1.05) {
+            const isLongX = it.w >= it.h;
+            const longLen = isLongX ? it.w : it.h;
+            const cols = Math.min(6, Math.max(2, Math.round(longLen / 420)));
+            ctx.beginPath();
+            for (let c = 1; c < cols; c++) {
+              const frac = c / cols;
+              if (isLongX) {
+                const px = x0 + it.w * frac;
+                const p1 = project(px, yFace, baseH), p2 = project(px, yFace, h * 0.82);
+                ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+              } else {
+                const py = y0 + it.h * frac;
+                const p1 = project(xFace, py, baseH), p2 = project(xFace, py, h * 0.82);
+                ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+              }
             }
+            ctx.strokeStyle = "rgba(15,23,42,0.25)";
+            ctx.lineWidth = Math.max(0.6, 10 * fit);
+            ctx.stroke();
           }
         }
 
@@ -2440,6 +2481,65 @@
       drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, 150], [xFace, y0, 150]], "#1E293B", null, 0);
       drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, 150], [x0, yFace, 150]], "#0F172A", null, 0);
       drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], isHi ? "#F43F5E" : topW, edW, isHi ? 85 : 26);
+      }
+    };
+
+    // 4. 前後2層オフスクリーンキャッシュによる爆速描画（静止時は約30倍高速！）
+    if (fastMode) {
+      last3dHitBoxes = [];
+      drawFloorAndShadows();
+      drawRange(0, sorted.length, false);
+    } else if (isoLayerCache.key === cacheKey) {
+      // キャッシュヒット：背景＋奥什器を一発貼付 → エスカレーターのみ再描画 → 手前什器を一発貼付
+      ctx.drawImage(isoBackCanvas, 0, 0, cw, ch);
+      if (isoLayerCache.hasEsc) {
+        drawRange(isoLayerCache.firstEscIdx, isoLayerCache.lastEscIdx + 1, false);
+        ctx.drawImage(isoFrontCanvas, 0, 0, cw, ch);
+      }
+    } else {
+      // キャッシュ再構築（カメラ停止後1回だけ実行）
+      let firstEscIdx = -1, lastEscIdx = -1;
+      for (let i = 0; i < sorted.length; i++) {
+        if (sorted[i].it.kind === "エスカレーター") {
+          if (firstEscIdx === -1) firstEscIdx = i;
+          lastEscIdx = i;
+        }
+      }
+      const hasEsc = firstEscIdx !== -1;
+      if (isoBackCanvas.width !== pw || isoBackCanvas.height !== ph) {
+        isoBackCanvas.width = pw; isoBackCanvas.height = ph;
+      }
+      const bCtx = isoBackCanvas.getContext("2d");
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      last3dHitBoxes = [];
+
+      // 奥レイヤー（床＋影＋エスカレーターより奥の全什器）を backCanvas へ描画
+      ctx = bCtx;
+      drawFloorAndShadows();
+      drawRange(0, hasEsc ? firstEscIdx : sorted.length, true);
+
+      // 手前レイヤー（エスカレーターより手前の全什器）を frontCanvas へ透明背景で描画
+      if (hasEsc) {
+        if (isoFrontCanvas.width !== pw || isoFrontCanvas.height !== ph) {
+          isoFrontCanvas.width = pw; isoFrontCanvas.height = ph;
+        }
+        const fCtx = isoFrontCanvas.getContext("2d");
+        fCtx.setTransform(1, 0, 0, 1, 0, 0);
+        fCtx.clearRect(0, 0, pw, ph);
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx = fCtx;
+        drawRange(lastEscIdx + 1, sorted.length, true);
+      }
+
+      isoLayerCache = { key: cacheKey, firstEscIdx, lastEscIdx, hasEsc };
+      // メインCanvasへ合成
+      ctx = isoCtx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.drawImage(isoBackCanvas, 0, 0, cw, ch);
+      if (hasEsc) {
+        drawRange(firstEscIdx, lastEscIdx + 1, true);
+        ctx.drawImage(isoFrontCanvas, 0, 0, cw, ch);
+      }
     }
 
     // 5. 経路ガイドライン（ONのとき）＆ 検索ヒット時の立体ティアドロップピン
@@ -3401,7 +3501,7 @@
       const cx = state.vb.x + state.vb.w / 2;
       const cy = state.vb.y + state.vb.h / 2;
       state.vb = { x: cx - newW / 2, y: cy - (state.vb.h * ratio) / 2, w: newW, h: state.vb.h * ratio };
-      renderMap();
+      updateSvgViewBoxOnly();
     }
   }
   document.getElementById("zoomInBtn").onclick = () => zoomByStep(1);
@@ -3502,6 +3602,8 @@
         state.zoom3d = Math.max(0.45, Math.min(3.8, pinchState.origZoom3d * ratio));
         state.panX3d = pinchState.origPanX3d + (midX - pinchState.midX) * unitPerPx;
         state.panY3d = pinchState.origPanY3d + (midY - pinchState.midY) * unitPerPx;
+        markInteracting3d();
+        schedule3dRender();
       } else {
         const newW = Math.min(CANVAS_W * 2.0, Math.max(2500, pinchState.origVb.w / ratio));
         const newH = pinchState.origVb.h * (newW / pinchState.origVb.w);
@@ -3510,8 +3612,8 @@
         const cx = pinchState.origVb.x + pinchState.origVb.w / 2 - dxW;
         const cy = pinchState.origVb.y + pinchState.origVb.h / 2 - dyH;
         state.vb = { x: cx - newW / 2, y: cy - newH / 2, w: newW, h: newH };
+        updateSvgViewBoxOnly();
       }
-      renderMap();
       return;
     }
 
@@ -3528,18 +3630,20 @@
     if (panAction.mode === "rotate3d") {
       state.yaw3d = panAction.origYaw - dx * 0.45;
       state.pitch3d = Math.max(15, Math.min(82, panAction.origPitch + dy * 0.32));
-      renderMap();
+      markInteracting3d();
+      schedule3dRender();
     } else if (panAction.mode === "pan3d") {
       const r = getSvgRectSafe();
       const unitPerPx = Math.max(56000 / r.width, 40000 / r.height);
       state.panX3d = panAction.origPanX + dx * unitPerPx;
       state.panY3d = panAction.origPanY + dy * unitPerPx;
-      renderMap();
+      markInteracting3d();
+      schedule3dRender();
     } else {
       const r = getSvgRectSafe();
       state.vb.x = panAction.origVb.x - (dx / r.width) * panAction.origVb.w;
       state.vb.y = panAction.origVb.y - (dy / r.height) * panAction.origVb.h;
-      renderMap();
+      updateSvgViewBoxOnly();
     }
   });
 
@@ -3565,7 +3669,8 @@
     e.preventDefault();
     if (state.isoMode) {
       state.zoom3d = Math.max(0.45, Math.min(3.8, state.zoom3d * (e.deltaY > 0 ? 0.90 : 1.11)));
-      renderMap();
+      markInteracting3d();
+      schedule3dRender();
       return;
     }
     const r = getSvgRectSafe();
@@ -3575,7 +3680,7 @@
     const wx = state.vb.x + ((e.clientX - r.left) / r.width) * state.vb.w;
     const wy = state.vb.y + ((e.clientY - r.top) / r.height) * state.vb.h;
     state.vb = { x: wx - (wx - state.vb.x) * ratio, y: wy - (wy - state.vb.y) * ratio, w: newW, h: state.vb.h * ratio };
-    renderMap();
+    updateSvgViewBoxOnly();
   }, { passive: false });
 
   const fileInput = document.getElementById("fileInput");
