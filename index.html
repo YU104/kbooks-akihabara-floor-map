@@ -1903,57 +1903,63 @@
       return 1550;
     };
 
-    // 3. 360度前後逆転ゼロのAABBトポロジカルソート（角度が変わった時だけ再計算してキャッシュ）
-    const yawStep = fastMode ? 8 : 3;
-    const sortKey = `${Math.round(state.yaw3d / yawStep)}_${Math.round(state.pitch3d / 6)}_${yawStep}`;
+    // 3. 360度前後逆転ゼロのAABBトポロジカルソート（操作中は1ms未満の超高速深さソート、停止後に精密ソート＆キャッシュ）
     let sorted;
-    if (isoSortCache.key === sortKey && isoSortCache.itemsRef === state.items) {
-      sorted = isoSortCache.sorted;
+    if (fastMode) {
+      sorted = state.items.map((it) => ({
+        it,
+        depth: (it.cx - cx0) * sinY + (it.cy - cy0) * cosY
+      })).sort((a, b) => a.depth - b.depth);
     } else {
-      const nItems = state.items.length;
-      const nodes = state.items.map((it, idx) => {
-        const h = getItemHeight(it);
-        const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
-        let minSX = Infinity, maxSX = -Infinity, minSY = Infinity, maxSY = -Infinity;
-        for (const px of [x0, x1]) {
-          for (const py of [y0, y1]) {
-            for (const pz of [0, h]) {
-              const p = project(px, py, pz);
-              if (p[0] < minSX) minSX = p[0];
-              if (p[0] > maxSX) maxSX = p[0];
-              if (p[1] < minSY) minSY = p[1];
-              if (p[1] > maxSY) maxSY = p[1];
+      const sortKey = `${Math.round(state.yaw3d / 3)}_${Math.round(state.pitch3d / 5)}`;
+      if (isoSortCache.key === sortKey && isoSortCache.itemsRef === state.items) {
+        sorted = isoSortCache.sorted;
+      } else {
+        const nItems = state.items.length;
+        const nodes = state.items.map((it, idx) => {
+          const h = getItemHeight(it);
+          const x0 = it.x, x1 = it.x + it.w, y0 = it.y, y1 = it.y + it.h;
+          let minSX = Infinity, maxSX = -Infinity, minSY = Infinity, maxSY = -Infinity;
+          for (const px of [x0, x1]) {
+            for (const py of [y0, y1]) {
+              for (const pz of [0, h]) {
+                const p = project(px, py, pz);
+                if (p[0] < minSX) minSX = p[0];
+                if (p[0] > maxSX) maxSX = p[0];
+                if (p[1] < minSY) minSY = p[1];
+                if (p[1] > maxSY) maxSY = p[1];
+              }
             }
           }
+          const depth = (it.cx - cx0) * sinY + (it.cy - cy0) * cosY;
+          return { idx, it, x0, x1, y0, y1, h, minSX, maxSX, minSY, maxSY, depth, behind: [] };
+        });
+        const EPS = 40;
+        for (let i = 0; i < nItems; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nItems; j++) {
+            const b = nodes[j];
+            if (a.maxSX < b.minSX || b.maxSX < a.minSX || a.maxSY < b.minSY || b.maxSY < a.minSY) continue;
+            const aBehind = (showPosX ? (a.x1 <= b.x0 + EPS) : (a.x0 >= b.x1 - EPS)) || (showPosY ? (a.y1 <= b.y0 + EPS) : (a.y0 >= b.y1 - EPS));
+            const bBehind = (showPosX ? (b.x1 <= a.x0 + EPS) : (b.x0 >= a.x1 - EPS)) || (showPosY ? (b.y1 <= a.y0 + EPS) : (b.y0 >= a.y1 - EPS));
+            if (aBehind && !bBehind) b.behind.push(i);
+            else if (bBehind && !aBehind) a.behind.push(j);
+          }
         }
-        const depth = (it.cx - cx0) * sinY + (it.cy - cy0) * cosY;
-        return { idx, it, x0, x1, y0, y1, h, minSX, maxSX, minSY, maxSY, depth, behind: [] };
-      });
-      const EPS = 40;
-      for (let i = 0; i < nItems; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nItems; j++) {
-          const b = nodes[j];
-          if (a.maxSX < b.minSX || b.maxSX < a.minSX || a.maxSY < b.minSY || b.maxSY < a.minSY) continue;
-          const aBehind = (showPosX ? (a.x1 <= b.x0 + EPS) : (a.x0 >= b.x1 - EPS)) || (showPosY ? (a.y1 <= b.y0 + EPS) : (a.y0 >= b.y1 - EPS));
-          const bBehind = (showPosX ? (b.x1 <= a.x0 + EPS) : (b.x0 >= a.x1 - EPS)) || (showPosY ? (b.y1 <= a.y0 + EPS) : (b.y0 >= a.y1 - EPS));
-          if (aBehind && !bBehind) b.behind.push(i);
-          else if (bBehind && !aBehind) a.behind.push(j);
-        }
+        const baseOrder = nodes.map((_, i) => i).sort((i, j) => nodes[i].depth - nodes[j].depth);
+        const visited = new Uint8Array(nItems);
+        sorted = [];
+        const visit = (idx) => {
+          if (visited[idx]) return;
+          visited[idx] = 1;
+          const deps = nodes[idx].behind;
+          for (let k = 0; k < deps.length; k++) if (visited[deps[k]] === 0) visit(deps[k]);
+          visited[idx] = 2;
+          sorted.push(nodes[idx]);
+        };
+        for (let k = 0; k < nItems; k++) visit(baseOrder[k]);
+        isoSortCache = { key: sortKey, itemsRef: state.items, sorted };
       }
-      const baseOrder = nodes.map((_, i) => i).sort((i, j) => nodes[i].depth - nodes[j].depth);
-      const visited = new Uint8Array(nItems);
-      sorted = [];
-      const visit = (idx) => {
-        if (visited[idx]) return;
-        visited[idx] = 1;
-        const deps = nodes[idx].behind;
-        for (let k = 0; k < deps.length; k++) if (visited[deps[k]] === 0) visit(deps[k]);
-        visited[idx] = 2;
-        sorted.push(nodes[idx]);
-      };
-      for (let k = 0; k < nItems; k++) visit(baseOrder[k]);
-      isoSortCache = { key: sortKey, itemsRef: state.items, sorted };
     }
 
     const hasHi = state.highlightIds.size > 0;
@@ -2336,6 +2342,13 @@
         const s1 = isLow ? "#B8C4D3" : "#8292A6";
         const s2 = isLow ? "#9AA8B9" : "#67778B";
         const ed = isHi ? "#F43F5E" : (it.palette ? it.palette.stroke : "#334155");
+        if (fastMode) {
+          // 操作中は3面塗りつぶしのみでスマホ60fps維持（停止後110msで高精細復元）
+          drawPoly([[xFace, y0, 0], [xFace, y1, 0], [xFace, y1, h], [xFace, y0, h]], s1, null, 0);
+          drawPoly([[x0, yFace, 0], [x1, yFace, 0], [x1, yFace, h], [x0, yFace, h]], s2, null, 0);
+          drawPoly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], topCol, isHi ? ed : null, isHi ? 70 : 0);
+          continue;
+        }
         const baseH = Math.min(200, h * 0.14);
 
         // 本体側面
