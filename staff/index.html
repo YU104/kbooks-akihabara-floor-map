@@ -965,6 +965,22 @@
   .esc-belt-up { animation: escFlowUp 1.8s linear infinite; }
   .esc-belt-down { animation: escFlowDown 1.8s linear infinite; }
   .esc-chev { animation: chevWave 1.2s ease-in-out infinite; }
+  .stat-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+  .stat-bar-track { flex: 1; height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 999px; }
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; max-height: 55vh; overflow-y: auto; }
+  .qr-card { border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 10px; text-align: center; background: #FFFFFF; break-inside: avoid; }
+  .qr-card img { width: 128px; height: 128px; object-fit: contain; display: block; margin: 6px auto; }
+  .qr-card-title { font-size: 12.5px; font-weight: 800; color: #0F172A; line-height: 1.3; }
+  .qr-card-sub { font-size: 10px; color: #64748B; word-break: break-all; margin-top: 3px; }
+  .zoom-controls button.hl-active { background: #FEF2F2; color: #DC2626; border-color: #FCA5A5; font-weight: 800; }
+  @media print {
+    body > *:not(#qrPrintModal) { display: none !important; }
+    #qrPrintModal { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+    #qrPrintModal .modal-box { box-shadow: none !important; border: none !important; width: 100% !important; max-width: none !important; }
+    #qrPrintModal .modal-head, #qrPrintModal .modal-foot, .qr-no-print { display: none !important; }
+    .qr-grid { max-height: none !important; overflow: visible !important; grid-template-columns: repeat(3, 1fr) !important; }
+  }
 </style>
 </head>
 <body>
@@ -991,6 +1007,8 @@
   <div class="header-right">
     <div class="hdr-group">
       <button id="previewToggleBtn" class="hdr-btn" title="お客様目線でマップを確認 (P)">👁 プレビュー <span class="kbd">P</span></button>
+      <button id="openStatsBtn" class="hdr-btn" title="棚の割当状況・作品別ランキングを確認">📊 統計</button>
+      <button id="openQrModalBtn" class="hdr-btn" title="お客様用QRコードPOPを印刷・共有">🖨 QR</button>
     </div>
     <div class="hdr-group">
       <button id="saveAdminJsonBtn" class="hdr-btn" title="店員専用情報・作品マスターを含む完全バックアップ保存">管理保存</button>
@@ -1043,6 +1061,7 @@
     </div>
 
     <div class="zoom-controls">
+      <button id="hlUnassignedBtn" title="作品が未設定の棚だけを強調表示">✨ 未設定</button>
       <button id="autoCropBtn" title="全アイテムに合わせて余白を自動カット">余白自動カット</button>
       <button id="clearCropBtn" title="出力範囲の指定を解除" style="display:none;color:#DC2626;">範囲解除</button>
       <button id="zoomOutBtn" title="縮小">−</button>
@@ -1090,6 +1109,35 @@
     <div class="modal-foot">
       <button id="cancelWorkModalBtn" class="btn">キャンセル</button>
       <button id="saveWorkModalBtn" class="btn btn-primary">保存して全棚に反映</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS DASHBOARD MODAL -->
+<div id="statsModal" class="modal-backdrop">
+  <div class="modal-box" style="width:min(560px,100%);">
+    <div class="modal-head">
+      <span>📊 フロア棚配置 集計・統計ダッシュボード</span>
+      <button id="closeStatsModalBtn" class="modal-close">×</button>
+    </div>
+    <div id="statsModalBody" class="modal-body" style="max-height:70vh;overflow-y:auto;"></div>
+    <div class="modal-foot">
+      <button id="closeStatsFootBtn" class="btn btn-primary">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR POP PRINT MODAL -->
+<div id="qrPrintModal" class="modal-backdrop">
+  <div class="modal-box" style="width:min(680px,100%);">
+    <div class="modal-head">
+      <span>🖨 店内掲示用 QRコード・売場リンクPOP</span>
+      <button id="closeQrModalBtn" class="modal-close">×</button>
+    </div>
+    <div id="qrPrintModalBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button id="closeQrFootBtn" class="btn">閉じる</button>
+      <button id="printQrSheetBtn" class="btn btn-primary">🖨 このまま印刷 (A4)</button>
     </div>
   </div>
 </div>
@@ -1148,6 +1196,8 @@
     searchQuery: "",
     activeFilter: "all",
     customerPreview: false,
+    highlightUnassigned: false,
+    copiedShelfStyle: null,
     previewPopupId: null,
     autoNumConfig: { prefix: "A-", start: 1, digits: 2, order: "lr", previewActive: false },
     autoNumPreviewMap: new Map(),
@@ -1431,6 +1481,9 @@
   // ===== FILTER & SEARCH MATCHING =====
   function matchesFilterAndSearch(item) {
     if (state.customerPreview) return true;
+    if (state.highlightUnassigned) {
+      return item.kind === "棚" && !(item.work && item.work.trim());
+    }
     const q = state.searchQuery.trim().toLowerCase();
     const f = state.activeFilter;
     if (!q && f === "all") return true;
@@ -2532,6 +2585,10 @@
         <button id="saveSingleBtn" class="btn btn-primary" style="flex:1;">変更を反映</button>
         <button id="clearSingleWorkBtn" class="btn">作品クリア</button>
       </div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button id="copyShelfStyleBtn" class="btn btn-sm" style="flex:1;" title="この棚の作品・カテゴリ・案内・高さをコピー (Ctrl+C)">📋 設定コピー</button>
+        <button id="pasteShelfStyleBtn" class="btn btn-sm" style="flex:1;" ${state.copiedShelfStyle ? "" : "disabled"} title="コピーした設定をこの棚へ貼付 (Ctrl+V)">📥 貼付${state.copiedShelfStyle ? `（${escHtml((state.copiedShelfStyle.work || "未設定").slice(0, 6))}）` : ""}</button>
+      </div>
     `;
 
     const presetSel = document.getElementById("sPlannedPreset");
@@ -2578,10 +2635,53 @@
       pushUndo();
       item.workId = "";
       item.work = "";
+      item.workEn = "";
+      item.workZh = "";
       saveShared();
       renderAll();
       showToast("作品設定をクリアしました");
     };
+    document.getElementById("copyShelfStyleBtn").onclick = () => copyShelfStyleFrom(item);
+    document.getElementById("pasteShelfStyleBtn").onclick = () => pasteShelfStyleTo([item]);
+  }
+
+  function copyShelfStyleFrom(item) {
+    if (!item || item.kind !== "棚") return;
+    state.copiedShelfStyle = {
+      workId: item.workId || "",
+      work: item.work || "",
+      workEn: item.workEn || "",
+      workZh: item.workZh || "",
+      colorIdx: item.colorIdx,
+      category: item.category || "",
+      publicNote: item.publicNote || "",
+      heightMode: item.heightMode || "",
+      plannedChange: item.plannedChange || ""
+    };
+    renderRightPanel();
+    showToast(`棚の設定をコピーしました（${item.work || "未設定"}）`);
+  }
+
+  function pasteShelfStyleTo(targets) {
+    const c = state.copiedShelfStyle;
+    if (!c) { showToast("先に棚の設定をコピーしてください"); return; }
+    const shelves = targets.filter(it => it && it.kind === "棚");
+    if (!shelves.length) return;
+    pushUndo();
+    for (const it of shelves) {
+      it.workId = c.workId;
+      it.work = c.work;
+      it.workEn = c.workEn;
+      it.workZh = c.workZh;
+      if (c.colorIdx !== undefined) it.colorIdx = c.colorIdx;
+      it.category = c.category;
+      it.publicNote = c.publicNote;
+      if (c.heightMode) it.heightMode = c.heightMode; else delete it.heightMode;
+      it.plannedChange = c.plannedChange;
+    }
+    saveShared();
+    renderAll();
+    showToast(`${shelves.length}棚へコピーした設定を貼り付けました`);
   }
 
   function renderMultiInspector(selected) {
@@ -2637,6 +2737,7 @@
           </select>
         </div>
         <button id="applyMultiBtn" class="btn btn-primary btn-block">${shelves.length}棚へ一括反映</button>
+        ${state.copiedShelfStyle ? `<button id="pasteMultiStyleBtn" class="btn btn-block" style="margin-top:6px;">📥 コピー設定を${shelves.length}棚へ貼付（${escHtml(state.copiedShelfStyle.work || "未設定")}）</button>` : ""}
       </div>
 
       <div class="insp-card" style="border-color:#93C5FD;background:#F8FAFF;">
@@ -2683,6 +2784,8 @@
     `;
 
     // 一括編集の反映
+    const pasteMultiBtn = document.getElementById("pasteMultiStyleBtn");
+    if (pasteMultiBtn) pasteMultiBtn.onclick = () => pasteShelfStyleTo(shelves);
     document.getElementById("applyMultiBtn").onclick = () => {
       if (!shelves.length) return;
       const wVal = document.getElementById("mWorkSelect").value;
@@ -3702,6 +3805,138 @@
     window.open(targetUrl, "_blank");
   };
 
+  // ===== 統計ダッシュボードモーダル =====
+  const statsModal = document.getElementById("statsModal");
+  const statsModalBody = document.getElementById("statsModalBody");
+  function openStatsModal() {
+    const shelves = state.items.filter(i => i.kind === "棚");
+    const total = shelves.length;
+    const assigned = shelves.filter(i => i.work && i.work.trim()).length;
+    const unassigned = total - assigned;
+    const planned = shelves.filter(i => i.plannedChange && i.plannedChange.trim()).length;
+    const hidden = shelves.filter(i => i.hiddenFromCustomer).length;
+    const pct = total ? Math.round((assigned / total) * 100) : 0;
+    const hStd = shelves.filter(i => !i.heightMode).length;
+    const hCounter = shelves.filter(i => i.heightMode === "counter").length;
+    const hHalf = shelves.filter(i => i.heightMode === "half").length;
+    const transReady = state.works.filter(w => w.nameEn && w.nameZh).length;
+
+    const counts = new Map();
+    for (const it of shelves) {
+      if (!it.workId) continue;
+      counts.set(it.workId, (counts.get(it.workId) || 0) + 1);
+    }
+    const ranking = state.works
+      .map(w => ({ w, cnt: counts.get(w.id) || 0 }))
+      .sort((a, b) => b.cnt - a.cnt);
+    const maxCnt = ranking.length ? Math.max(1, ranking[0].cnt) : 1;
+
+    statsModalBody.innerHTML = `
+      <div class="check-summary-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="check-stat"><div class="check-stat-label">割当済</div><div class="check-stat-val" style="color:#0F766E;">${assigned}</div></div>
+        <div class="check-stat"><div class="check-stat-label">未設定</div><div class="check-stat-val" style="color:#B45309;">${unassigned}</div></div>
+        <div class="check-stat"><div class="check-stat-label">入替予定</div><div class="check-stat-val" style="color:#2563EB;">${planned}</div></div>
+        <div class="check-stat"><div class="check-stat-label">非公開</div><div class="check-stat-val" style="color:#64748B;">${hidden}</div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#334155;">全体進捗：${assigned} / ${total}棚（${pct}%） ・ 多言語翻訳済：${transReady} / ${state.works.length}作品</div>
+      <div class="stat-bar-track" style="height:12px;"><div class="stat-bar-fill" style="width:${pct}%;background:#0F766E;"></div></div>
+      <div style="font-size:11.5px;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;">
+        <strong>棚の高さ内訳（3D表示）：</strong> 標準(155cm) <strong>${hStd}</strong>棚 ／ レジ高さ(105cm) <strong>${hCounter}</strong>棚 ／ 半分(80cm) <strong>${hHalf}</strong>棚
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#0F172A;margin-top:4px;">作品別 棚数ランキング（クリックでマップ選択）</div>
+      <div>
+        ${ranking.length === 0
+          ? `<div style="color:#64748B;font-size:12px;padding:8px 0;">まだ作品マスターが登録されていません。</div>`
+          : ranking.map(({ w, cnt }) => {
+              const c = getWorkColor(w.colorIdx);
+              const wPct = Math.round((cnt / maxCnt) * 100);
+              return `
+                <div class="stat-bar-row" data-stat-wid="${escHtml(w.id)}" style="cursor:pointer;">
+                  <span style="width:12px;height:12px;border-radius:3px;background:${c.fill};border:1.5px solid ${c.stroke};flex-shrink:0;"></span>
+                  <span style="width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;">${escHtml(w.name)}</span>
+                  <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${wPct}%;background:${c.stroke};"></div></div>
+                  <span style="width:46px;text-align:right;font-weight:800;color:#334155;">${cnt}棚</span>
+                </div>
+              `;
+            }).join("")}
+      </div>
+    `;
+    statsModalBody.querySelectorAll("[data-stat-wid]").forEach(row => {
+      row.onclick = () => {
+        const wid = row.getAttribute("data-stat-wid");
+        const targets = state.items.filter(it => it.kind === "棚" && it.workId === wid);
+        if (!targets.length) { showToast("この作品が割り当てられた棚はありません"); return; }
+        state.selectedIds = new Set(targets.map(t => t.id));
+        statsModal.classList.remove("open");
+        renderRightPanel();
+        focusItems(targets);
+        showToast(`${targets.length}棚を選択しました`);
+      };
+    });
+    statsModal.classList.add("open");
+  }
+  document.getElementById("openStatsBtn").onclick = openStatsModal;
+  document.getElementById("closeStatsModalBtn").onclick = () => statsModal.classList.remove("open");
+  document.getElementById("closeStatsFootBtn").onclick = () => statsModal.classList.remove("open");
+
+  // ===== 店内掲示用 QR・リンクPOP印刷モーダル =====
+  const qrPrintModal = document.getElementById("qrPrintModal");
+  const qrPrintModalBody = document.getElementById("qrPrintModalBody");
+  function getPublicBaseUrl() {
+    if (location.protocol.startsWith("http")) {
+      return new URL("../", location.href).toString();
+    }
+    return "https://yu104.github.io/kbooks-akihabara-floor-map/";
+  }
+  function openQrPrintModal() {
+    const base = getPublicBaseUrl();
+    const entries = [
+      { title: "店内フロアマップ（日本語）", sub: "フロア全体ガイド", url: base },
+      { title: "Floor Map (English)", sub: "For International Guests", url: `${base}?lang=en` },
+      { title: "店内楼层导览图（中文）", sub: "中文访客专用", url: `${base}?lang=zh` },
+      ...state.works.map(w => ({
+        title: w.name,
+        sub: [w.nameEn, w.nameZh].filter(Boolean).join(" / ") || "作品コーナー直通",
+        url: `${base}?q=${encodeURIComponent(w.name)}`
+      }))
+    ];
+    qrPrintModalBody.innerHTML = `
+      <div class="qr-no-print" style="font-size:12px;color:#475569;">
+        お客様用フロアマップおよび登録作品コーナーの直通QRコードです。「このまま印刷 (A4)」で店内掲示用POPとして印刷できます。
+      </div>
+      <div class="qr-grid">
+        ${entries.map((e, i) => `
+          <div class="qr-card">
+            <div class="qr-card-title">${escHtml(e.title)}</div>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(e.url)}" alt="QR: ${escHtml(e.title)}" loading="lazy" />
+            <div class="qr-card-sub">${escHtml(e.sub)}</div>
+            <button type="button" class="btn btn-sm qr-no-print" data-copy-qr="${i}" style="margin-top:6px;width:100%;">🔗 URLをコピー</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    qrPrintModalBody.querySelectorAll("[data-copy-qr]").forEach(btn => {
+      btn.onclick = async () => {
+        const u = entries[Number(btn.getAttribute("data-copy-qr"))].url;
+        try { await navigator.clipboard.writeText(u); showToast("お客様用URLをコピーしました"); }
+        catch (_) { prompt("URL:", u); }
+      };
+    });
+    qrPrintModal.classList.add("open");
+  }
+  document.getElementById("openQrModalBtn").onclick = openQrPrintModal;
+  document.getElementById("closeQrModalBtn").onclick = () => qrPrintModal.classList.remove("open");
+  document.getElementById("closeQrFootBtn").onclick = () => qrPrintModal.classList.remove("open");
+  document.getElementById("printQrSheetBtn").onclick = () => window.print();
+
+  // 未設定棚ハイライトトグル
+  document.getElementById("hlUnassignedBtn").onclick = () => {
+    state.highlightUnassigned = !state.highlightUnassigned;
+    document.getElementById("hlUnassignedBtn").classList.toggle("hl-active", state.highlightUnassigned);
+    renderMap();
+    showToast(state.highlightUnassigned ? "未設定の棚だけを強調表示しています" : "未設定強調を解除しました");
+  };
+
   // ===== HEADER & SIDEBAR BUTTON EVENTS =====
   document.getElementById("toolSelect").onclick = () => setTool("select");
   document.getElementById("toolStamp").onclick = () => setTool("stamp");
@@ -3772,6 +4007,14 @@
       e.preventDefault();
       document.getElementById("redoBtn").click();
       return;
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === "c") {
+      const sel = state.items.filter(it => state.selectedIds.has(it.id) && it.kind === "棚");
+      if (sel.length === 1) { e.preventDefault(); copyShelfStyleFrom(sel[0]); return; }
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === "v") {
+      const sel = state.items.filter(it => state.selectedIds.has(it.id) && it.kind === "棚");
+      if (sel.length >= 1 && state.copiedShelfStyle) { e.preventDefault(); pasteShelfStyleTo(sel); return; }
     }
     const k = e.key.toLowerCase();
     if (k === "p") { e.preventDefault(); toggleCustomerPreview(); return; }
