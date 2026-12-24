@@ -970,7 +970,9 @@
   .stat-bar-fill { height: 100%; border-radius: 999px; }
   .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; max-height: 55vh; overflow-y: auto; }
   .qr-card { border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 10px; text-align: center; background: #FFFFFF; break-inside: avoid; }
-  .qr-card img { width: 128px; height: 128px; object-fit: contain; display: block; margin: 6px auto; }
+  .qr-img-wrap { width: 128px; height: 128px; margin: 6px auto; border-radius: 8px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .qr-img-wrap::before { content: "QR読込中..."; font-size: 10px; color: #94A3B8; font-weight: 700; position: absolute; }
+  .qr-card img { width: 128px; height: 128px; object-fit: contain; display: block; position: relative; z-index: 1; background: transparent; }
   .qr-card-title { font-size: 12.5px; font-weight: 800; color: #0F172A; line-height: 1.3; }
   .qr-card-sub { font-size: 10px; color: #64748B; word-break: break-all; margin-top: 3px; }
   .zoom-controls button.hl-active { background: #FEF2F2; color: #DC2626; border-color: #FCA5A5; font-weight: 800; }
@@ -2737,6 +2739,7 @@
           </select>
         </div>
         <button id="applyMultiBtn" class="btn btn-primary btn-block">${shelves.length}棚へ一括反映</button>
+        ${shelves.length === 2 ? `<button id="swapTwoShelvesBtn" class="btn btn-block" style="margin-top:6px;background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;font-weight:700;">⇄ この2棚の作品設定を入れ替え</button>` : ""}
         ${state.copiedShelfStyle ? `<button id="pasteMultiStyleBtn" class="btn btn-block" style="margin-top:6px;">📥 コピー設定を${shelves.length}棚へ貼付（${escHtml(state.copiedShelfStyle.work || "未設定")}）</button>` : ""}
       </div>
 
@@ -2786,6 +2789,20 @@
     // 一括編集の反映
     const pasteMultiBtn = document.getElementById("pasteMultiStyleBtn");
     if (pasteMultiBtn) pasteMultiBtn.onclick = () => pasteShelfStyleTo(shelves);
+    const swapBtn = document.getElementById("swapTwoShelvesBtn");
+    if (swapBtn && shelves.length === 2) {
+      swapBtn.onclick = () => {
+        pushUndo();
+        const [a, b] = shelves;
+        const fields = ["workId", "work", "workEn", "workZh", "colorIdx", "category", "publicNote", "heightMode", "plannedChange"];
+        for (const f of fields) {
+          const tmp = a[f]; a[f] = b[f]; b[f] = tmp;
+        }
+        saveShared();
+        renderAll();
+        showToast("2つの棚の作品設定を入れ替えました");
+      };
+    }
     document.getElementById("applyMultiBtn").onclick = () => {
       if (!shelves.length) return;
       const wVal = document.getElementById("mWorkSelect").value;
@@ -3908,7 +3925,7 @@
         ${entries.map((e, i) => `
           <div class="qr-card">
             <div class="qr-card-title">${escHtml(e.title)}</div>
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(e.url)}" alt="QR: ${escHtml(e.title)}" loading="lazy" />
+            <div class="qr-img-wrap"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(e.url)}" alt="QR: ${escHtml(e.title)}" loading="lazy" /></div>
             <div class="qr-card-sub">${escHtml(e.sub)}</div>
             <button type="button" class="btn btn-sm qr-no-print" data-copy-qr="${i}" style="margin-top:6px;width:100%;">🔗 URLをコピー</button>
           </div>
