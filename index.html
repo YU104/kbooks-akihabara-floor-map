@@ -792,6 +792,109 @@
     border-color: #0D9488;
     color: #FFFFFF;
   }
+  .spot-btn.wish-on {
+    background: #FEF3C7;
+    border-color: #F59E0B;
+    color: #92400E;
+  }
+  .start-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px 8px;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    border-radius: 9px;
+    font-size: 11px;
+    color: #0F766E;
+    font-weight: 700;
+  }
+  .start-pill {
+    border: 1px solid #5EEAD4;
+    background: #FFFFFF;
+    color: #0F766E;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .start-pill.active {
+    background: #0D9488;
+    border-color: #0D9488;
+    color: #FFFFFF;
+  }
+  .wish-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #F59E0B;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .hist-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .hist-chip {
+    border: 1px solid #D1E1E5;
+    background: #FFFFFF;
+    color: #2B4550;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hist-chip:hover { background: var(--brand-soft); }
+  .shop-filter-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .shop-filter-pill {
+    border: 1px solid #CBE0E4;
+    background: #F4F9FA;
+    color: #2B4550;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .shop-filter-pill.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+  .wish-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: #F8FBFB;
+    border: 1px solid #DCE8EB;
+    margin-bottom: 6px;
+  }
+  .wish-item.done { opacity: 0.6; background: #F1F5F9; }
+  .wish-item.done .wish-name { text-decoration: line-through; }
+  .wish-name { font-size: 12.5px; font-weight: 800; color: var(--text); cursor: pointer; }
+  .wish-sub { font-size: 10.5px; color: var(--muted); }
 
   @media (prefers-reduced-motion: reduce) {
     .esc-belt-up, .esc-belt-down, .esc3d-flow, .esc3d-rail-flow, .esc-chev, .pin-ripple, .route-path-anim { animation: none !important; opacity: 0.85 !important; }
@@ -839,6 +942,7 @@
           <button id="tabBtnSearch" class="left-tab-btn" type="button">🔍 さがす</button>
           <button id="tabBtnFacility" class="left-tab-btn" type="button">🏢 設備</button>
           <button id="tabBtnWorks" class="left-tab-btn" type="button">🏷 作品</button>
+          <button id="tabBtnWish" class="left-tab-btn" type="button" title="行きたいリスト">⭐<span id="wishBadge" class="wish-badge" style="display:none;">0</span></button>
         </div>
 
         <section id="controlsDrawer" class="controls-col" aria-label="検索と一覧">
@@ -854,6 +958,7 @@
               <button id="searchBtn" class="search-go" type="button">検索</button>
             </div>
             <div id="hotTags" class="hot-tags"></div>
+            <div id="searchHistBox" class="hist-row" style="display:none;"></div>
           </div>
 
           <div id="detailNoteBar" class="detail-note-bar"></div>
@@ -867,6 +972,9 @@
             <div id="searchCards" class="search-cards"></div>
           </div>
 
+          <!-- 行きたいリストカード -->
+          <div id="wishPanel" class="panel-card" style="display:none;"></div>
+
           <!-- カテゴリー 2列タイル -->
           <div id="categoryCard" class="panel-card">
             <div class="mode-pills">
@@ -874,6 +982,7 @@
               <button class="mode-pill" data-tab="facility" type="button">店内設備</button>
               <button class="mode-pill" data-tab="kana" type="button">50音から</button>
             </div>
+            <div id="shopFilterRow" class="shop-filter-row" style="display:none;"></div>
             <div id="tileGrid" class="tile-grid"></div>
           </div>
         </section>
@@ -971,6 +1080,12 @@
       kbOfficialStatus: (t, s) => `<strong>${t}</strong> は ${s} の取扱いタイトルです（棚位置はスタッフにお尋ねください）`,
       presetIso: "斜め", presetTop: "真上", presetFront: "正面",
       routeOn: "🧭 入口から案内", routeOff: "🧭 案内を消す", zoomHere: "🔍 拡大して見る", startLbl: "エスカレーター前",
+      wishAdd: "☆ 行きたい", wishAdded: "⭐ リスト済", shareBtn: "🔗 共有", shareCopied: "✓ URLコピー済",
+      startFromLbl: "出発:", startEsc: "エスカレーター", startEv: "EV", startStairs: "階段",
+      distFmt: (m, s) => `約${m}m（徒歩${s}秒）`,
+      wishTitle: "⭐ 行きたいリスト", wishEmpty: "気になる売場や設備を選んで「☆ 行きたい」を押すと、ここに巡回メモとして保存されます。",
+      wishShowAll: "📍 すべてマップに表示", wishClear: "全消去", histLbl: "履歴:",
+      shopAll: "すべて", shopHonkan: "秋葉原本館", shopMens: "MEN'S館",
       kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買い取り", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
       shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買い取り", "階段": "階段" },
       flows: { "上階へ": "上階へ", "下階へ": "下階へ", "下から到着": "下から到着", "上から到着": "上から到着", "上下共用": "上下共用" },
@@ -1003,6 +1118,12 @@
       kbOfficialStatus: (t, s) => `<strong>${t}</strong> is handled at ${s === "秋葉原本館" ? "Akihabara Honkan" : (s === "秋葉原MEN'S館" ? "Akihabara MEN'S" : "Akihabara Honkan & MEN'S")} (Ask staff for shelf)`,
       presetIso: "Iso", presetTop: "Top", presetFront: "Front",
       routeOn: "🧭 Show Route", routeOff: "🧭 Hide Route", zoomHere: "🔍 Zoom In", startLbl: "Escalator",
+      wishAdd: "☆ Save", wishAdded: "⭐ Saved", shareBtn: "🔗 Share", shareCopied: "✓ Link Copied",
+      startFromLbl: "From:", startEsc: "Escalator", startEv: "EV", startStairs: "Stairs",
+      distFmt: (m, s) => `~${m}m (${s}s walk)`,
+      wishTitle: "⭐ Saved Checklist", wishEmpty: "Tap '☆ Save' on any spot or title to build your store checklist.",
+      wishShowAll: "📍 Show All on Map", wishClear: "Clear", histLbl: "Recent:",
+      shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
       shortKinds: { "レジ・カウンター": "Pay", "買い取りカウンター": "Buyback", "階段": "Stairs" },
       flows: { "上階へ": "Up", "下階へ": "Down", "下から到着": "From Lower", "上から到着": "From Upper", "上下共用": "Up/Down" },
@@ -1035,6 +1156,12 @@
       kbOfficialStatus: (t, s) => `<strong>${t}</strong> 为${s === "秋葉原本館" ? "秋叶原本馆" : (s === "秋葉原MEN'S館" ? "秋叶原MEN'S馆" : "秋叶原本馆・MEN'S馆")}经销作品（具体货架请询问店员）`,
       presetIso: "立体", presetTop: "俯视", presetFront: "正面",
       routeOn: "🧭 显示路线", routeOff: "🧭 隐藏路线", zoomHere: "🔍 放大查看", startLbl: "扶梯口",
+      wishAdd: "☆ 收藏", wishAdded: "⭐ 已收藏", shareBtn: "🔗 分享", shareCopied: "✓ 已复制链接",
+      startFromLbl: "起点:", startEsc: "扶梯", startEv: "电梯", startStairs: "楼梯",
+      distFmt: (m, s) => `约${m}米（步行${s}秒）`,
+      wishTitle: "⭐ 心愿清单", wishEmpty: "点击任意区域卡片上的「☆ 收藏」，即可保存为店内巡游清单。",
+      wishShowAll: "📍 在地图上全部显示", wishClear: "清空", histLbl: "历史:",
+      shopAll: "全部", shopHonkan: "秋叶原本馆", shopMens: "MEN'S馆",
       kinds: { "棚": "货架", "柱": "柱子", "レジ・カウンター": "收银台", "買い取りカウンター": "回收柜台", "作業カウンター": "工作台", "エスカレーター": "扶梯", "階段": "楼梯", "エレベーター": "电梯" },
       shortKinds: { "レジ・カウンター": "收银", "買い取りカウンター": "回收", "階段": "楼梯" },
       flows: { "上階へ": "上楼", "下階へ": "下楼", "下から到着": "从下层来", "上から到着": "从上层来", "上下共用": "上下共用" },
@@ -1060,9 +1187,33 @@
     panX3d: 0,
     panY3d: 0,
     showRoute: false,
+    startFrom: "esc",
+    shopFilter: "all",
     activeSpot: null,
     vb: { x: 0, y: 0, w: CANVAS_W, h: CANVAS_H }
   };
+
+  const WISHLIST_KEY = "kbooks_wishlist_v1";
+  const HIST_KEY = "kbooks_search_hist_v1";
+  let wishlist = [];
+  let searchHistory = [];
+  try { wishlist = JSON.parse(localStorage.getItem(WISHLIST_KEY) || "[]") || []; } catch (_) { wishlist = []; }
+  try { searchHistory = JSON.parse(localStorage.getItem(HIST_KEY) || "[]") || []; } catch (_) { searchHistory = []; }
+  function saveWishlist() { try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist)); } catch (_) {} updateWishBadge(); }
+  function saveSearchHist(q) {
+    const t = String(q || "").trim();
+    if (!t || t.length < 2) return;
+    searchHistory = [t, ...searchHistory.filter(x => x !== t)].slice(0, 5);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(searchHistory)); } catch (_) {}
+    renderSearchHistory();
+  }
+  function updateWishBadge() {
+    const b = document.getElementById("wishBadge");
+    if (!b) return;
+    const n = wishlist.filter(w => !w.done).length;
+    b.textContent = String(n);
+    b.style.display = n > 0 ? "inline-flex" : "none";
+  }
 
   function normalizeSearchText(s) {
     return String(s || "")
@@ -1073,10 +1224,13 @@
   }
 
   function getEntrancePoint() {
-    const escs = state.items.filter(i => i.kind === "エスカレーター");
-    if (escs.length > 0) {
-      const cx = escs.reduce((a, b) => a + b.cx, 0) / escs.length;
-      const cy = escs.reduce((a, b) => a + b.cy, 0) / escs.length;
+    const kindMap = { esc: "エスカレーター", ev: "エレベーター", stairs: "階段" };
+    const wantKind = kindMap[state.startFrom] || "エスカレーター";
+    let pts = state.items.filter(i => i.kind === wantKind);
+    if (!pts.length) pts = state.items.filter(i => i.kind === "エスカレーター");
+    if (pts.length > 0) {
+      const cx = pts.reduce((a, b) => a + b.cx, 0) / pts.length;
+      const cy = pts.reduce((a, b) => a + b.cy, 0) / pts.length;
       return { x: cx, y: cy };
     }
     return { x: CANVAS_W * 0.45, y: CANVAS_H * 0.45 };
@@ -1088,9 +1242,17 @@
     const list = state.activeSpot.items;
     const tx = list.reduce((a, b) => a + b.cx, 0) / list.length;
     const ty = list.reduce((a, b) => a + b.cy, 0) / list.length;
-    // 通路に沿った見やすいL字ルート
     const mid = Math.abs(tx - start.x) > Math.abs(ty - start.y) ? { x: tx, y: start.y } : { x: start.x, y: ty };
     return [start, mid, { x: tx, y: ty }];
+  }
+
+  function getRouteMetrics() {
+    const pts = getRoutePoints();
+    if (!pts || pts.length < 3) return null;
+    const mm = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) + Math.hypot(pts[2].x - pts[1].x, pts[2].y - pts[1].y);
+    const meters = Math.max(2, Math.round(mm / 1000));
+    const secs = Math.max(5, Math.round(meters / 0.8));
+    return { meters, secs };
   }
 
   // K-BOOKS公式（k-books.co.jp/shop/title_list.php）秋葉原本館・秋葉原MEN'S館 取り扱いタイトル
@@ -2361,6 +2523,9 @@
     const metaParts = [];
     if (codes.length) metaParts.push(`<strong>${t.shelfCodeLbl}</strong> ${escHtml(codes.slice(0, 6).join(", "))}`);
     if (notes.length) metaParts.push(`<strong>${t.noteLbl}</strong> ${escHtml(notes[0])}`);
+    const spotKey = sp.facilityKind || (first.kind === "棚" ? (first.work || first.id) : first.id);
+    const isWished = wishlist.some(w => w.key === spotKey);
+    const metrics = state.showRoute ? getRouteMetrics() : null;
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div>
@@ -2370,12 +2535,62 @@
         <button id="spotCloseBtn" class="spot-close" type="button" aria-label="閉じる">×</button>
       </div>
       ${metaParts.length ? `<div class="spot-meta">${metaParts.join(" ／ ")}</div>` : ""}
+      ${state.showRoute ? `
+        <div class="start-row">
+          <span>${escHtml(t.startFromLbl)}</span>
+          <button class="start-pill ${state.startFrom === "esc" ? "active" : ""}" data-sfrom="esc" type="button">${escHtml(t.startEsc)}</button>
+          <button class="start-pill ${state.startFrom === "ev" ? "active" : ""}" data-sfrom="ev" type="button">${escHtml(t.startEv)}</button>
+          <button class="start-pill ${state.startFrom === "stairs" ? "active" : ""}" data-sfrom="stairs" type="button">${escHtml(t.startStairs)}</button>
+          ${metrics ? `<span style="margin-left:auto;">${escHtml(t.distFmt(metrics.meters, metrics.secs))}</span>` : ""}
+        </div>
+      ` : ""}
       <div class="spot-actions">
         <button id="spotRouteBtn" class="spot-btn ${state.showRoute ? "active" : "primary"}" type="button">${state.showRoute ? t.routeOff : t.routeOn}</button>
         <button id="spotZoomBtn" class="spot-btn" type="button">${t.zoomHere}</button>
+        <button id="spotWishBtn" class="spot-btn ${isWished ? "wish-on" : ""}" type="button">${isWished ? t.wishAdded : t.wishAdd}</button>
+        <button id="spotShareBtn" class="spot-btn" type="button">${t.shareBtn}</button>
       </div>
     `;
     spotCard.classList.add("show");
+    spotCard.querySelectorAll("[data-sfrom]").forEach(btn => {
+      btn.onclick = () => {
+        state.startFrom = btn.getAttribute("data-sfrom");
+        renderSpotCard();
+        renderMap();
+      };
+    });
+    document.getElementById("spotWishBtn").onclick = () => {
+      const idx = wishlist.findIndex(w => w.key === spotKey);
+      if (idx >= 0) {
+        wishlist.splice(idx, 1);
+      } else {
+        wishlist.unshift({
+          key: spotKey,
+          label: dynLabel,
+          facilityKind: sp.facilityKind || "",
+          itemIds: sp.items.map(i => i.id),
+          done: false
+        });
+      }
+      saveWishlist();
+      renderSpotCard();
+      if (activeLeftTab === "wish") renderWishlistPanel();
+    };
+    document.getElementById("spotShareBtn").onclick = async () => {
+      const u = new URL(location.href);
+      u.search = "";
+      u.searchParams.set("lang", state.lang);
+      if (first.kind === "棚" && first.work) u.searchParams.set("q", first.work);
+      else u.searchParams.set("spot", first.id);
+      const btn = document.getElementById("spotShareBtn");
+      try {
+        await navigator.clipboard.writeText(u.toString());
+        if (btn) btn.textContent = t.shareCopied;
+      } catch (_) {
+        prompt("Share URL:", u.toString());
+      }
+      setTimeout(() => { if (btn) btn.textContent = t.shareBtn; }, 1800);
+    };
     document.getElementById("spotCloseBtn").onclick = () => {
       state.activeSpot = null;
       state.showRoute = false;
@@ -2422,6 +2637,7 @@
     state.showRoute = false;
     spotCard.classList.remove("show");
     searchResultsCard.style.display = "none";
+    if (wishPanel) wishPanel.style.display = "none";
     categoryCard.style.display = "block";
     detailNoteBar.classList.remove("show");
     statusMsg.innerHTML = `<span>📍</span><span>${state.isoMode ? tr().status3d : tr().statusTop}</span>`;
@@ -2475,9 +2691,90 @@
       statusMsg.innerHTML = `<span>📍</span><span>${t.showing(escHtml(trKind(state.lastAnnouncedKind)), state.highlightIds.size)}</span>`;
     }
     renderTiles();
+    renderSearchHistory();
+    if (activeLeftTab === "wish") renderWishlistPanel();
     if (searchInput.value.trim()) runSearch(false);
     renderMap();
     resolveMissingTitlesAsync();
+  }
+
+  function renderSearchHistory() {
+    const box = document.getElementById("searchHistBox");
+    if (!box) return;
+    if (!searchHistory.length) { box.style.display = "none"; return; }
+    const t = tr();
+    box.style.display = "flex";
+    box.innerHTML = `<span>${escHtml(t.histLbl)}</span>` + searchHistory.map(h =>
+      `<button class="hist-chip" type="button" data-hist="${escHtml(h)}">${escHtml(h)}</button>`
+    ).join("") + `<button class="hist-chip" type="button" id="clearHistBtn" style="color:#94A3B8;">✕</button>`;
+    box.querySelectorAll("[data-hist]").forEach(b => {
+      b.onclick = () => { searchInput.value = b.getAttribute("data-hist"); runSearch(true); };
+    });
+    const cb = document.getElementById("clearHistBtn");
+    if (cb) cb.onclick = () => { searchHistory = []; try { localStorage.removeItem(HIST_KEY); } catch (_) {} renderSearchHistory(); };
+  }
+
+  function renderWishlistPanel() {
+    const panel = document.getElementById("wishPanel");
+    if (!panel) return;
+    const t = tr();
+    if (!wishlist.length) {
+      panel.innerHTML = `<div class="panel-heading"><span>${escHtml(t.wishTitle)}</span></div><div style="padding:10px 4px;font-size:12px;color:#475E68;line-height:1.5;">${escHtml(t.wishEmpty)}</div>`;
+      return;
+    }
+    panel.innerHTML = `
+      <div class="panel-heading">
+        <span>${escHtml(t.wishTitle)} (${wishlist.length})</span>
+        <button id="wishClearAllBtn" class="btn-reset-pill" type="button">${escHtml(t.wishClear)}</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <button id="wishShowAllBtn" class="spot-btn primary" type="button" style="width:100%;justify-content:center;">${escHtml(t.wishShowAll)}</button>
+      </div>
+      ${wishlist.map((w, idx) => `
+        <div class="wish-item ${w.done ? "done" : ""}">
+          <label style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer;">
+            <input type="checkbox" data-wdone="${idx}" ${w.done ? "checked" : ""} />
+            <span class="wish-name" data-wgo="${idx}">${escHtml(w.label)}</span>
+          </label>
+          <button type="button" class="drawer-close" data-wdel="${idx}" aria-label="削除">✕</button>
+        </div>
+      `).join("")}
+    `;
+    document.getElementById("wishClearAllBtn").onclick = () => {
+      wishlist = [];
+      saveWishlist();
+      renderWishlistPanel();
+      renderSpotCard();
+    };
+    document.getElementById("wishShowAllBtn").onclick = () => {
+      const allIds = new Set();
+      wishlist.forEach(w => (w.itemIds || []).forEach(id => allIds.add(id)));
+      const matched = state.items.filter(it => allIds.has(it.id));
+      if (matched.length) highlightAndAnnounce(matched, t.wishTitle);
+    };
+    panel.querySelectorAll("[data-wdone]").forEach(cb => {
+      cb.onchange = () => {
+        const idx = Number(cb.getAttribute("data-wdone"));
+        if (wishlist[idx]) { wishlist[idx].done = cb.checked; saveWishlist(); renderWishlistPanel(); }
+      };
+    });
+    panel.querySelectorAll("[data-wgo]").forEach(el => {
+      el.onclick = (e) => {
+        e.preventDefault();
+        const w = wishlist[Number(el.getAttribute("data-wgo"))];
+        if (!w) return;
+        const matched = state.items.filter(it => (w.itemIds || []).includes(it.id));
+        if (matched.length) highlightAndAnnounce(matched, w.label, w.facilityKind || "");
+      };
+    });
+    panel.querySelectorAll("[data-wdel]").forEach(btn => {
+      btn.onclick = () => {
+        wishlist.splice(Number(btn.getAttribute("data-wdel")), 1);
+        saveWishlist();
+        renderWishlistPanel();
+        renderSpotCard();
+      };
+    });
   }
 
   function renderTiles() {
@@ -2496,18 +2793,33 @@
         if (!wm.has(wDisp)) wm.set(wDisp, []);
         wm.get(wDisp).push(it);
       }
+      const sfRow = document.getElementById("shopFilterRow");
       if (byGenre.size === 0) {
-        const featured = [
-          { ja: "ホロライブ", shop: "秋葉原本館", icon: "🌟", bg: "#E0F2FE", fg: "#0369A1" },
-          { ja: "ブルーアーカイブ", shop: "秋葉原本館", icon: "📘", bg: "#DBEAFE", fg: "#1D4ED8" },
-          { ja: "東方Project", shop: "秋葉原本館・MEN'S館", icon: "⛩", bg: "#FFE4E6", fg: "#BE123C" },
-          { ja: "原神", shop: "秋葉原本館", icon: "✨", bg: "#FEF3C7", fg: "#B45309" },
-          { ja: "にじさんじ", shop: "秋葉原本館", icon: "🎤", bg: "#EDE9FE", fg: "#6D28D9" },
-          { ja: "ゆずソフト作品", shop: "秋葉原MEN'S館", icon: "🍋", bg: "#FEF9C3", fg: "#A16207" },
-          { ja: "ウマ娘 プリティーダービー", shop: "秋葉原本館", icon: "🏇", bg: "#DCFCE7", fg: "#15803D" },
-          { ja: "ちいかわ", shop: "秋葉原本館", icon: "🐾", bg: "#FCE7F3", fg: "#BE185D" }
+        if (sfRow) {
+          sfRow.style.display = "flex";
+          sfRow.innerHTML = [
+            ["all", t.shopAll], ["honkan", t.shopHonkan], ["mens", t.shopMens]
+          ].map(([k, lbl]) => `<button type="button" class="shop-filter-pill ${state.shopFilter === k ? "active" : ""}" data-sfilt="${k}">${escHtml(lbl)}</button>`).join("");
+          sfRow.querySelectorAll("[data-sfilt]").forEach(b => {
+            b.onclick = () => { state.shopFilter = b.getAttribute("data-sfilt"); renderTiles(); };
+          });
+        }
+        const featuredAll = [
+          { ja: "ホロライブ", shop: "honkan", icon: "🌟", bg: "#E0F2FE", fg: "#0369A1" },
+          { ja: "ブルーアーカイブ", shop: "honkan", icon: "📘", bg: "#DBEAFE", fg: "#1D4ED8" },
+          { ja: "東方Project", shop: "both", icon: "⛩", bg: "#FFE4E6", fg: "#BE123C" },
+          { ja: "原神", shop: "honkan", icon: "✨", bg: "#FEF3C7", fg: "#B45309" },
+          { ja: "にじさんじ", shop: "honkan", icon: "🎤", bg: "#EDE9FE", fg: "#6D28D9" },
+          { ja: "ゆずソフト作品", shop: "mens", icon: "🍋", bg: "#FEF9C3", fg: "#A16207" },
+          { ja: "ウマ娘 プリティーダービー", shop: "honkan", icon: "🏇", bg: "#DCFCE7", fg: "#15803D" },
+          { ja: "ちいかわ", shop: "honkan", icon: "🐾", bg: "#FCE7F3", fg: "#BE185D" },
+          { ja: "rurudo先生", shop: "mens", icon: "🎨", bg: "#FCE7F3", fg: "#9D174D" },
+          { ja: "しぐれうい先生", shop: "mens", icon: "☂", bg: "#E0E7FF", fg: "#3730A3" },
+          { ja: "KEY作品", shop: "mens", icon: "🗝", bg: "#CCFBF1", fg: "#0F766E" },
+          { ja: "うたわれるもの", shop: "both", icon: "🦊", bg: "#FFEDD5", fg: "#9A3412" }
         ];
-        for (const f of featured) {
+        const filteredFeat = featuredAll.filter(f => state.shopFilter === "all" || f.shop === "both" || f.shop === state.shopFilter).slice(0, 8);
+        for (const f of filteredFeat) {
           const d = lookupOfficialTitle(f.ja);
           const disp = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : f.ja);
           tiles.push({
@@ -2520,6 +2832,7 @@
           });
         }
       } else {
+        if (sfRow) sfRow.style.display = "none";
         for (const [genre, wMap] of byGenre.entries()) {
           tiles.push({
             icon: "🏷", bg: "#E6F4F5", fg: "#0F4C5C",
@@ -2532,6 +2845,8 @@
         }
       }
     } else if (tab === "facility") {
+      const sfRow = document.getElementById("shopFilterRow");
+      if (sfRow) sfRow.style.display = "none";
       const defs = [
         ["レジ・カウンター", trKind("レジ・カウンター"), "¥", "#FEF3C7", "#92400E"],
         ["買い取りカウンター", trKind("買い取りカウンター"), "📦", "#FFEDD5", "#9A3412"],
@@ -2556,6 +2871,8 @@
         });
       }
     } else if (tab === "kana") {
+      const sfRow = document.getElementById("shopFilterRow");
+      if (sfRow) sfRow.style.display = "none";
       const groups = state.lang === "en"
         ? [["A–F", /^[a-fA-F]/], ["G–L", /^[g-lG-L]/], ["M–R", /^[m-rM-R]/], ["S–Z", /^[s-zS-Z]/], ["0–9 / JP", /^[^a-zA-Z]/]]
         : [
@@ -2656,6 +2973,7 @@
     }
 
     categoryCard.style.display = "none";
+    if (wishPanel) wishPanel.style.display = "none";
     searchResultsCard.style.display = "block";
     searchResultsTitle.textContent = t.resultsTitle(grouped.size);
 
@@ -2672,6 +2990,7 @@
 
     state.selectedCardKey = list[0].key;
     if (autoClose) {
+      saveSearchHist(rawQ);
       if (list[0].items.length > 0) {
         highlightAndAnnounce(list[0].items, list[0].key);
       } else if (list[0].officialShop) {
@@ -2728,6 +3047,8 @@
   const tabBtnSearch = document.getElementById("tabBtnSearch");
   const tabBtnFacility = document.getElementById("tabBtnFacility");
   const tabBtnWorks = document.getElementById("tabBtnWorks");
+  const tabBtnWish = document.getElementById("tabBtnWish");
+  const wishPanel = document.getElementById("wishPanel");
   let drawerOpen = false;
   let activeLeftTab = "";
 
@@ -2738,6 +3059,7 @@
     tabBtnSearch.classList.toggle("active", drawerOpen && activeLeftTab === "search");
     tabBtnFacility.classList.toggle("active", drawerOpen && activeLeftTab === "facility");
     tabBtnWorks.classList.toggle("active", drawerOpen && activeLeftTab === "works");
+    if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
   }
 
   function toggleLeftTab(kind) {
@@ -2746,12 +3068,22 @@
       setDrawerOpen(false);
       return;
     }
-    if (kind === "facility" || kind === "works") {
-      state.activeTab = kind;
-      document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === kind));
+    if (kind === "wish") {
       searchResultsCard.style.display = "none";
-      categoryCard.style.display = "block";
-      renderTiles();
+      categoryCard.style.display = "none";
+      if (wishPanel) wishPanel.style.display = "block";
+      renderWishlistPanel();
+    } else {
+      if (wishPanel) wishPanel.style.display = "none";
+      if (kind === "facility" || kind === "works") {
+        state.activeTab = kind;
+        document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === kind));
+        searchResultsCard.style.display = "none";
+        categoryCard.style.display = "block";
+        renderTiles();
+      } else {
+        categoryCard.style.display = searchResultsCard.style.display === "block" ? "none" : "block";
+      }
     }
     setDrawerOpen(true, kind);
     if (kind === "search") setTimeout(() => searchInput.focus(), 40);
@@ -2760,6 +3092,7 @@
   tabBtnSearch.onclick = () => toggleLeftTab("search");
   tabBtnFacility.onclick = () => toggleLeftTab("facility");
   tabBtnWorks.onclick = () => toggleLeftTab("works");
+  if (tabBtnWish) tabBtnWish.onclick = () => toggleLeftTab("wish");
   document.getElementById("closeDrawerBtn").onclick = () => setDrawerOpen(false);
 
   document.querySelectorAll("#langToggle [data-lang]").forEach(btn => {
@@ -3047,8 +3380,21 @@
   if (!loadShared() && typeof INITIAL_EMBEDDED_DATA !== "undefined") {
     applyRawData(INITIAL_EMBEDDED_DATA);
   }
+  const urlParams = new URLSearchParams(location.search);
+  const pLang = urlParams.get("lang");
+  if (pLang === "ja" || pLang === "en" || pLang === "zh") state.lang = pLang;
+  updateWishBadge();
   applyLanguageUI();
   fitView();
+  const pSpot = urlParams.get("spot");
+  const pQuery = urlParams.get("q");
+  if (pSpot) {
+    const found = state.items.find(i => i.id === pSpot);
+    if (found) highlightAndAnnounce([found], found.work || found.name || trKind(found.kind), found.kind === "棚" ? "" : found.kind);
+  } else if (pQuery) {
+    searchInput.value = pQuery;
+    runSearch(true);
+  }
 })();
 </script>
 </body>
