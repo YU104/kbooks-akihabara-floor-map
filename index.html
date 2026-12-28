@@ -710,8 +710,14 @@
       top: 94px;
       right: 10px;
     }
+    .left-tab-bar {
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .left-tab-bar::-webkit-scrollbar { display: none; }
     .left-tab-btn {
-      padding: 5px 9px;
+      padding: 5px 8px;
       font-size: 11px;
     }
   }
@@ -4559,7 +4565,7 @@
     if (vStore && state.portalTab === "store") {
       vStore.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
-          <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent);"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>${isEn ? "Accepted Payment Methods" : (isZh ? "支持的支付方式（全品牌一览）" : "ご利用いただけるお支払い方法（全対応ブランド）")}</h3>
+          <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent);"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>${isEn ? "Accepted Payment Methods" : (isZh ? "支持的支付方式一览" : "ご利用いただけるお支払い方法")}</h3>
           <div style="margin-bottom:8px;">
             <button type="button" class="spot-btn primary" id="payJumpMapBtn">${isEn ? "Locate Cashiers on Map" : (isZh ? "在地图上查看收银台" : "お会計レジをマップで見る")}</button>
           </div>
