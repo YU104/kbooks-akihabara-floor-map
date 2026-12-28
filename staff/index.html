@@ -1252,7 +1252,7 @@
   }
 
   function snapshotState() {
-    return JSON.stringify({ works: state.works, items: state.items });
+    return JSON.stringify({ works: state.works, items: state.items, notice: state.notice || "" });
   }
 
   function pushUndo(explicitSnapshot) {
@@ -4110,6 +4110,7 @@
     const snap = JSON.parse(undoStack.pop());
     state.works = snap.works;
     state.items = snap.items;
+    if (snap.notice !== undefined) state.notice = snap.notice;
     saveShared();
     renderAll();
     showToast("元に戻しました");
@@ -4121,6 +4122,7 @@
     const snap = JSON.parse(redoStack.pop());
     state.works = snap.works;
     state.items = snap.items;
+    if (snap.notice !== undefined) state.notice = snap.notice;
     saveShared();
     renderAll();
     showToast("やり直しました");
