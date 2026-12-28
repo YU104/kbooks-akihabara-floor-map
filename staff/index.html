@@ -1189,6 +1189,7 @@
   let state = {
     title: "秋葉原ラジオ会館 K-BOOKS 店内マップ",
     notice: "",
+    arrivals: [],
     works: [],
     items: [],
     selectedIds: new Set(),
@@ -1252,7 +1253,7 @@
   }
 
   function snapshotState() {
-    return JSON.stringify({ works: state.works, items: state.items, notice: state.notice || "" });
+    return JSON.stringify({ works: state.works, items: state.items, notice: state.notice || "", arrivals: state.arrivals || [] });
   }
 
   function pushUndo(explicitSnapshot) {
@@ -1308,6 +1309,7 @@
     if (!data || !Array.isArray(data.items)) return false;
     if (data.title) state.title = data.title;
     state.notice = String(data.notice || "").trim();
+    state.arrivals = Array.isArray(data.arrivals) ? data.arrivals : [];
 
     const filtered = data.items.filter(it => it && it.kind !== "壁");
     const oriented = normalizeOrientationToPortrait(filtered, data.canvas);
@@ -1402,6 +1404,7 @@
       version: 2,
       title: state.title,
       notice: state.notice || "",
+      arrivals: state.arrivals || [],
       updatedAt: new Date().toISOString(),
       unit: "mm",
       canvas: { width: CANVAS_W, height: CANVAS_H },
@@ -2046,6 +2049,7 @@
           <input id="storeNoticeInput" type="text" value="${escHtml(state.notice || "")}" placeholder="例: ✨ ホロライブ・ブルアカ買取強化中！" style="font-size:11.5px;padding:4px 7px;" />
           <button id="saveNoticeBtn" type="button" class="btn btn-sm" style="flex-shrink:0;background:#F59E0B;color:#FFFFFF;border-color:#D97706;">反映</button>
         </div>
+        <button id="openArrivalsMgrBtn" type="button" class="btn btn-sm btn-block" style="margin-top:6px;background:#FFFFFF;border-color:#FDBA74;color:#9A3412;font-weight:700;">𝕏 入荷・買取強化ポストを管理（${(state.arrivals || []).length}件）</button>
       </div>
       ${state.works.length === 0 ? `<button id="loadDemoLayoutBtn" type="button" class="btn btn-block" style="background:#FFF7ED;border-color:#FDBA74;color:#C2410C;font-weight:800;">🎬 プレゼン用デモ配置（16作品）を一括投入</button>` : ""}
 
@@ -2117,6 +2121,8 @@
         showToast(state.notice ? "お客様画面のお知らせバナーを更新しました" : "お知らせバナーを非表示にしました");
       };
     }
+    const openArrMgrBtn = document.getElementById("openArrivalsMgrBtn");
+    if (openArrMgrBtn) openArrMgrBtn.onclick = openArrivalsManagerModal;
     const loadDemoBtn = document.getElementById("loadDemoLayoutBtn");
     if (loadDemoBtn) {
       loadDemoBtn.onclick = () => {
@@ -3792,6 +3798,7 @@
       version: 2,
       title: state.title,
       notice: state.notice || "",
+      arrivals: state.arrivals || [],
       exportedAt: new Date().toISOString(),
       unit: "mm",
       canvas: { width: CANVAS_W, height: CANVAS_H },
@@ -4012,6 +4019,7 @@
         showToast(`${targets.length}棚を選択しました`);
       };
     });
+    document.querySelector("#statsModal .modal-head span").textContent = "📊 フロア棚配置 集計・統計ダッシュボード";
     statsModal.classList.add("open");
   }
   document.getElementById("openStatsBtn").onclick = openStatsModal;
@@ -4029,39 +4037,134 @@
   }
   function openQrPrintModal() {
     const base = getPublicBaseUrl();
-    const entries = [
-      { title: "店内フロアマップ（日本語）", sub: "フロア全体ガイド", url: base },
-      { title: "Floor Map (English)", sub: "For International Guests", url: `${base}?lang=en` },
-      { title: "店内楼层导览图（中文）", sub: "中文访客专用", url: `${base}?lang=zh` },
-      ...state.works.map(w => ({
-        title: w.name,
-        sub: [w.nameEn, w.nameZh].filter(Boolean).join(" / ") || "作品コーナー直通",
-        url: `${base}?q=${encodeURIComponent(w.name)}`
-      }))
-    ];
-    qrPrintModalBody.innerHTML = `
-      <div class="qr-no-print" style="font-size:12px;color:#475569;">
-        お客様用フロアマップおよび登録作品コーナーの直通QRコードです。「このまま印刷 (A4)」で店内掲示用POPとして印刷できます。
-      </div>
-      <div class="qr-grid">
-        ${entries.map((e, i) => `
-          <div class="qr-card">
-            <div class="qr-card-title">${escHtml(e.title)}</div>
-            <div class="qr-img-wrap"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(e.url)}" alt="QR: ${escHtml(e.title)}" loading="lazy" /></div>
-            <div class="qr-card-sub">${escHtml(e.sub)}</div>
-            <button type="button" class="btn btn-sm qr-no-print" data-copy-qr="${i}" style="margin-top:6px;width:100%;">🔗 URLをコピー</button>
+    let qrMode = "spots";
+    const renderQrBody = () => {
+      let entries = [];
+      if (qrMode === "here") {
+        const pillars = state.items.filter(it => it.kind === "柱").sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        const escs = state.items.filter(it => it.kind === "エスカレーター").slice(0, 2);
+        const evs = state.items.filter(it => it.kind === "エレベーター").slice(0, 1);
+        entries = [
+          ...escs.map((e, i) => ({ title: `📍 現在地：エスカレーター前 ${i + 1}`, sub: "ここから売場・最短ルートを検索", url: `${base}?here=${encodeURIComponent(e.id)}` })),
+          ...evs.map((e, i) => ({ title: `📍 現在地：エレベーター前`, sub: "ここから売場・最短ルートを検索", url: `${base}?here=${encodeURIComponent(e.id)}` })),
+          ...pillars.map((p, i) => ({ title: `📍 現在地：店内柱 #${i + 1}`, sub: "柱に貼る現在地チェックインQR", url: `${base}?here=${encodeURIComponent(p.id)}` }))
+        ];
+      } else {
+        entries = [
+          { title: "店内フロアマップ（日本語）", sub: "フロア全体ガイド", url: base },
+          { title: "Floor Map (English)", sub: "For International Guests", url: `${base}?lang=en` },
+          { title: "店内楼层导览图（中文）", sub: "中文访客专用", url: `${base}?lang=zh` },
+          ...state.works.map(w => ({
+            title: w.name,
+            sub: [w.nameEn, w.nameZh].filter(Boolean).join(" / ") || "作品コーナー直通",
+            url: `${base}?q=${encodeURIComponent(w.name)}`
+          }))
+        ];
+      }
+      qrPrintModalBody.innerHTML = `
+        <div class="qr-no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm ${qrMode === "spots" ? "btn-primary" : ""}" data-qrmode="spots">🗺 全体・作品コーナーQR</button>
+            <button type="button" class="btn btn-sm ${qrMode === "here" ? "btn-primary" : ""}" data-qrmode="here">📍 現在地チェックインQR（柱・入口用）</button>
           </div>
-        `).join("")}
-      </div>
-    `;
-    qrPrintModalBody.querySelectorAll("[data-copy-qr]").forEach(btn => {
-      btn.onclick = async () => {
-        const u = entries[Number(btn.getAttribute("data-copy-qr"))].url;
-        try { await navigator.clipboard.writeText(u); showToast("お客様用URLをコピーしました"); }
-        catch (_) { prompt("URL:", u); }
-      };
-    });
+          <span style="font-size:11px;color:#475569;">印刷して店頭・柱に貼るだけで誤差0m測位！</span>
+        </div>
+        <div class="qr-grid">
+          ${entries.map((e, i) => `
+            <div class="qr-card">
+              <div class="qr-card-title">${escHtml(e.title)}</div>
+              <div class="qr-img-wrap"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(e.url)}" alt="QR: ${escHtml(e.title)}" loading="lazy" /></div>
+              <div class="qr-card-sub">${escHtml(e.sub)}</div>
+              <button type="button" class="btn btn-sm qr-no-print" data-copy-qr="${i}" style="margin-top:6px;width:100%;">🔗 URLをコピー</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      qrPrintModalBody.querySelectorAll("[data-qrmode]").forEach(btn => {
+        btn.onclick = () => { qrMode = btn.getAttribute("data-qrmode"); renderQrBody(); };
+      });
+      qrPrintModalBody.querySelectorAll("[data-copy-qr]").forEach(btn => {
+        btn.onclick = async () => {
+          const u = entries[Number(btn.getAttribute("data-copy-qr"))].url;
+          try { await navigator.clipboard.writeText(u); showToast("お客様用URLをコピーしました"); }
+          catch (_) { prompt("URL:", u); }
+        };
+      });
+    };
+    renderQrBody();
     qrPrintModal.classList.add("open");
+  }
+
+  // ===== 入荷・X連携情報 管理モーダル =====
+  function openArrivalsManagerModal() {
+    const depts = [
+      ["vs", "動画作品（@kb_akb_vs）"], ["char1", "キャラ1（@KBOOKS643496）"], ["char2", "キャラ2（@kb_akb_ag）"],
+      ["jump", "ジャンプ（@kbakb_mgirl）"], ["live1", "ライブ1（@kb_akb_live）"], ["live_g", "ライブ(ボカロ等 @akb_live_girls)"],
+      ["live2", "ライブ2（@kb_akb_live_v）"], ["mens", "MEN'S館（@kbooks_akmens）"]
+    ];
+    const renderArr = () => {
+      const list = state.arrivals || [];
+      statsModalBody.innerHTML = `
+        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:10px;">
+          <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:6px;">＋ 新しい入荷・買取強化ポストを登録（マップ売場と自動連動）</div>
+          <div class="row2">
+            <div class="field"><label>種別</label><select id="arrType"><option value="入荷">入荷</option><option value="買取強化">買取強化</option><option value="フェア">フェア</option></select></div>
+            <div class="field"><label>担当部門X</label><select id="arrDept">${depts.map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join("")}</select></div>
+          </div>
+          <div class="field"><label>見出し・内容（必須）</label><input id="arrTitle" type="text" placeholder="例: ホロライブ新作アクスタ大量入荷しました！" /></div>
+          <div class="row2">
+            <div class="field"><label>連動する作品名（マップジャンプ用）</label><input id="arrWork" type="text" placeholder="例: ホロライブ" /></div>
+            <div class="field"><label>X投稿URL（任意）</label><input id="arrUrl" type="text" placeholder="https://x.com/..." /></div>
+          </div>
+          <button id="addArrivalBtn" type="button" class="btn btn-primary btn-block">入荷情報を追加してお客様画面へ反映</button>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#0F172A;margin-top:6px;">登録済みの入荷・フェア情報（${list.length}件）</div>
+        <div>
+          ${list.length === 0 ? `<div style="font-size:12px;color:#64748B;padding:8px 0;">未登録（お客様画面には初期ピックアップが表示されます）</div>` : list.map((a, idx) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:6px;background:#FFFFFF;">
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:800;color:#0F172A;">[${escHtml(a.type)}] ${escHtml(a.title)}</div>
+                <div style="font-size:10.5px;color:#64748B;">連動作品: ${escHtml(a.work || "なし")} ${a.date ? `・ ${escHtml(a.date)}` : ""}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" data-del-arr="${idx}">削除</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("addArrivalBtn").onclick = () => {
+        const title = (document.getElementById("arrTitle")?.value || "").trim();
+        if (!title) { showToast("見出し・内容を入力してください"); return; }
+        pushUndo();
+        if (!Array.isArray(state.arrivals)) state.arrivals = [];
+        const today = new Date();
+        state.arrivals.unshift({
+          id: "ar_" + Date.now().toString(36),
+          type: document.getElementById("arrType").value,
+          deptId: document.getElementById("arrDept").value,
+          title,
+          work: (document.getElementById("arrWork")?.value || "").trim(),
+          url: (document.getElementById("arrUrl")?.value || "").trim(),
+          date: `${today.getMonth() + 1}/${today.getDate()}`
+        });
+        saveShared();
+        renderLeftPanel();
+        renderArr();
+        showToast("入荷・X連携情報を追加しました");
+      };
+      statsModalBody.querySelectorAll("[data-del-arr]").forEach(btn => {
+        btn.onclick = () => {
+          pushUndo();
+          state.arrivals.splice(Number(btn.getAttribute("data-del-arr")), 1);
+          saveShared();
+          renderLeftPanel();
+          renderArr();
+          showToast("入荷情報を削除しました");
+        };
+      });
+    };
+    document.querySelector("#statsModal .modal-head span").textContent = "𝕏 入荷情報・X部門アカウント連携管理";
+    renderArr();
+    statsModal.classList.add("open");
   }
   document.getElementById("openQrModalBtn").onclick = openQrPrintModal;
   document.getElementById("closeQrModalBtn").onclick = () => qrPrintModal.classList.remove("open");
@@ -4111,6 +4214,7 @@
     state.works = snap.works;
     state.items = snap.items;
     if (snap.notice !== undefined) state.notice = snap.notice;
+    if (snap.arrivals !== undefined) state.arrivals = snap.arrivals;
     saveShared();
     renderAll();
     showToast("元に戻しました");
@@ -4123,6 +4227,7 @@
     state.works = snap.works;
     state.items = snap.items;
     if (snap.notice !== undefined) state.notice = snap.notice;
+    if (snap.arrivals !== undefined) state.arrivals = snap.arrivals;
     saveShared();
     renderAll();
     showToast("やり直しました");
