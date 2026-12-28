@@ -2601,7 +2601,7 @@
           const targets = state.items.filter(x => x.kind === item.kind);
           if (item.kind === "買い取りカウンター") {
             targets.sort((a, b) => (a.y - b.y) || (a.x - b.x));
-            targets.forEach((c, idx) => { c.name = `${idx + 1}番買取カウンター`; });
+            targets.forEach((c, idx) => { c.name = `${Math.min(7, idx + 1)}番買取カウンター`; });
           } else {
             targets.sort((a, b) => (a.x - b.x) || (a.y - b.y));
             targets.forEach((c, idx) => { c.name = `${idx + 1}番レジ`; });
