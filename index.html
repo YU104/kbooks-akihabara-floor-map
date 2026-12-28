@@ -963,6 +963,122 @@
     border-color: #EA580C;
     color: #FFFFFF;
   }
+  /* 4タブ統合ポータルナビ */
+  .portal-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 5px 8px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #D5E2E6;
+    flex-shrink: 0;
+    z-index: 28;
+  }
+  .portal-tab {
+    border: 1px solid transparent;
+    background: #F1F6F8;
+    color: #2B4550;
+    border-radius: 9px;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background 0.14s, color 0.14s;
+  }
+  .portal-tab.active {
+    background: var(--brand);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(15, 76, 92, 0.22);
+  }
+  .portal-view {
+    display: none;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 12px 32px;
+    background: #EEF4F6;
+  }
+  .portal-view.active { display: block; }
+  .pv-inner { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .pv-card {
+    background: #FFFFFF;
+    border: 1px solid #D5E2E6;
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+  }
+  .pv-card h3 { font-size: 14px; font-weight: 900; color: var(--brand); margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; }
+  .pv-subcard {
+    background: #F7FAFA;
+    border: 1px solid #DCE8EC;
+    border-radius: 11px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pv-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+  .pv-tag.hot { background: #FEE2E2; color: #B91C1C; }
+  .pv-tag.buy { background: #FFEDD5; color: #C2410C; }
+  .pv-tag.fair { background: #EDE9FE; color: #6D28D9; }
+  .pay-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pay-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+  }
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .rule-item.warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+  .float-btn.here-active { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+  .here-banner {
+    position: absolute;
+    left: 50%;
+    top: 52px;
+    transform: translateX(-50%);
+    background: rgba(37, 99, 235, 0.94);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    z-index: 22;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .here-banner.show { display: inline-flex; }
+  @keyframes herePulse { 0% { opacity: 0.85; r: 220; } 100% { opacity: 0; r: 680; } }
+  .here-pulse { animation: herePulse 1.6s ease-out infinite; }
 
   @media (prefers-reduced-motion: reduce) {
     .esc-belt-up, .esc-belt-down, .esc3d-flow, .esc3d-rail-flow, .esc-chev, .pin-ripple, .route-path-anim { animation: none !important; opacity: 0.85 !important; }
@@ -996,13 +1112,20 @@
 </header>
 
 <div class="page-shell">
+  <!-- 4タブ統合ポータルナビ（マップ / 入荷・X / 買取 / 店舗・決済） -->
+  <nav class="portal-tabs" role="tablist" aria-label="メインメニュー">
+    <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button">🗺 マップ</button>
+    <button id="ptabNews" class="portal-tab" data-ptab="news" type="button">📢 入荷・X</button>
+    <button id="ptabBuy" class="portal-tab" data-ptab="buy" type="button">📦 買取</button>
+    <button id="ptabStore" class="portal-tab" data-ptab="store" type="button">ℹ 店舗・決済</button>
+  </nav>
   <!-- 店舗お知らせティッカー（設定時のみ表示） -->
   <div id="noticeBanner" class="notice-banner" role="status">
     <span id="noticeText"></span>
     <button id="noticeCloseBtn" class="notice-close" type="button" aria-label="閉じる">×</button>
   </div>
   <!-- マップエリア -->
-  <section class="map-card">
+  <section class="map-card" id="portalMapCard">
     <div class="status-strip">
       <div id="statusMsg" class="status-msg"><span>📍</span><span>作品名やカテゴリーから売場を探せます</span></div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1012,6 +1135,7 @@
     </div>
     <div class="map-viewport" id="mapViewport">
       <div id="holdBadge" class="hold-badge">✋ 移動モード：そのままスワイプで移動</div>
+      <div id="hereBanner" class="here-banner"><span id="hereBannerText">📍 現在地をマップ上でタップしてください</span><button id="cancelHereBtn" type="button" style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;cursor:pointer;">✕</button></div>
 
       <!-- マップ左上に重ねる開閉タブ＆検索・カテゴリードロワー -->
       <div class="left-overlay-wrap" id="leftOverlayWrap">
@@ -1074,6 +1198,8 @@
       </div>
       <div id="spotCard" class="spot-card" role="region" aria-label="選択中の売場情報"></div>
       <div class="map-float-ctrl" aria-label="マップ拡大縮小">
+        <button id="setHereBtn" class="float-btn" type="button" title="現在地をマップ上でセット" style="font-size:15px;">📍</button>
+        <button id="compassBtn" class="float-btn" type="button" title="スマホの向き（コンパス）表示ON/OFF" style="font-size:15px;">🧭</button>
         <button id="zoomInBtn" class="float-btn" type="button" title="拡大">＋</button>
         <button id="zoomOutBtn" class="float-btn" type="button" title="縮小">－</button>
         <button id="reset3dBtn" class="float-btn" type="button" title="視点を戻す" style="font-size:15px;">↺</button>
@@ -1091,6 +1217,12 @@
       <span class="legend-chip"><span class="legend-dot" style="background:#475569;"></span>階段</span>
     </div>
   </section>
+  <!-- タブ2: 入荷・公式X連携ビュー -->
+  <section id="portalNewsView" class="portal-view" aria-label="入荷情報・公式X"></section>
+  <!-- タブ3: 買取ガイドビュー -->
+  <section id="portalBuyView" class="portal-view" aria-label="買取ガイド"></section>
+  <!-- タブ4: 店舗ルール・決済・アクセスビュー -->
+  <section id="portalStoreView" class="portal-view" aria-label="店舗ルール・決済"></section>
 </div>
 
 <!-- 明るいモダンボトムシート -->
@@ -1169,7 +1301,13 @@
       presetIso: "斜め", presetTop: "真上", presetFront: "正面",
       routeOn: "🧭 入口から案内", routeOff: "🧭 案内を消す", zoomHere: "🔍 拡大して見る", startLbl: "エスカレーター前",
       wishAdd: "☆ 行きたい", wishAdded: "⭐ リスト済", shareBtn: "🔗 共有", shareCopied: "✓ URLコピー済",
-      startFromLbl: "出発:", startEsc: "エスカレーター", startEv: "EV", startStairs: "階段",
+      startFromLbl: "出発:", startEsc: "エスカレーター", startEv: "EV", startStairs: "階段", startHere: "🔵 現在地",
+      ptabMap: "🗺 マップ", ptabNews: "📢 入荷・X", ptabBuy: "📦 買取", ptabStore: "ℹ 店舗・決済",
+      herePickMsg: "📍 今いる近くの棚・柱・設備をタップして現在地をセット",
+      hereSetStatus: lbl => `🔵 現在地を「${lbl}」に設定しました（ルート案内はここから開始します）`,
+      compassOn: "🧭 コンパス向き表示 ON（現在地から向いている方向を表示）",
+      compassOff: "🧭 コンパス向き表示 OFF",
+      locateOnMap: "📍 マップで場所を見る", openX: "𝕏 最新ポストを見る",
       distFmt: (m, s) => `約${m}m（徒歩${s}秒）`,
       wishTitle: "⭐ 行きたいリスト", wishEmpty: "気になる売場や設備を選んで「☆ 行きたい」を押すと、ここに巡回メモとして保存されます。",
       wishShowAll: "📍 すべてマップに表示", wishTourBtn: "🧭 最短ルートで巡回", wishClear: "全消去", histLbl: "履歴:",
@@ -1217,7 +1355,13 @@
       presetIso: "Iso", presetTop: "Top", presetFront: "Front",
       routeOn: "🧭 Show Route", routeOff: "🧭 Hide Route", zoomHere: "🔍 Zoom In", startLbl: "Escalator",
       wishAdd: "☆ Save", wishAdded: "⭐ Saved", shareBtn: "🔗 Share", shareCopied: "✓ Link Copied",
-      startFromLbl: "From:", startEsc: "Escalator", startEv: "EV", startStairs: "Stairs",
+      startFromLbl: "From:", startEsc: "Escalator", startEv: "EV", startStairs: "Stairs", startHere: "🔵 Here",
+      ptabMap: "🗺 Map", ptabNews: "📢 News/X", ptabBuy: "📦 Buyback", ptabStore: "ℹ Store Info",
+      herePickMsg: "📍 Tap a nearby shelf, pillar, or counter to set your location",
+      hereSetStatus: lbl => `🔵 Current location set to "${lbl}" (Routes start from here)`,
+      compassOn: "🧭 Compass direction ON",
+      compassOff: "🧭 Compass direction OFF",
+      locateOnMap: "📍 Locate on Map", openX: "𝕏 View on X",
       distFmt: (m, s) => `~${m}m (${s}s walk)`,
       wishTitle: "⭐ Saved Checklist", wishEmpty: "Tap '☆ Save' on any spot or title to build your store checklist.",
       wishShowAll: "📍 Show All on Map", wishTourBtn: "🧭 Best Tour Route", wishClear: "Clear", histLbl: "Recent:",
@@ -1265,7 +1409,13 @@
       presetIso: "立体", presetTop: "俯视", presetFront: "正面",
       routeOn: "🧭 显示路线", routeOff: "🧭 隐藏路线", zoomHere: "🔍 放大查看", startLbl: "扶梯口",
       wishAdd: "☆ 收藏", wishAdded: "⭐ 已收藏", shareBtn: "🔗 分享", shareCopied: "✓ 已复制链接",
-      startFromLbl: "起点:", startEsc: "扶梯", startEv: "电梯", startStairs: "楼梯",
+      startFromLbl: "起点:", startEsc: "扶梯", startEv: "电梯", startStairs: "楼梯", startHere: "🔵 当前位置",
+      ptabMap: "🗺 地图", ptabNews: "📢 上新/X", ptabBuy: "📦 回收", ptabStore: "ℹ 店铺/支付",
+      herePickMsg: "📍 请点击附近的货架、柱子或柜台来设置当前位置",
+      hereSetStatus: lbl => `🔵 已将当前位置设为「${lbl}」（路线将从此出发）`,
+      compassOn: "🧭 指南针朝向显示 已开启",
+      compassOff: "🧭 指南针朝向显示 已关闭",
+      locateOnMap: "📍 在地图上查看", openX: "𝕏 查看官方X",
       distFmt: (m, s) => `约${m}米（步行${s}秒）`,
       wishTitle: "⭐ 心愿清单", wishEmpty: "点击任意区域卡片上的「☆ 收藏」，即可保存为店内巡游清单。",
       wishShowAll: "📍 在地图上全部显示", wishTourBtn: "🧭 最短巡游路线", wishClear: "清空", histLbl: "历史:",
@@ -1308,11 +1458,37 @@
     tourStops: null,
     demoMode: false,
     notice: "",
+    arrivals: [],
+    portalTab: "map",
+    userPos: null,
+    pickingHere: false,
+    compassOn: false,
+    headingDeg: null,
+    newsDeptFilter: "all",
     startFrom: "esc",
     shopFilter: "all",
     activeSpot: null,
     vb: { x: 0, y: 0, w: CANVAS_W, h: CANVAS_H }
   };
+
+  // K-BOOKS 秋葉原本館・秋葉原MEN'S館 公式 X（旧Twitter）全8部門アカウント（公式サイト確認済）
+  const KBOOKS_X_DEPTS = [
+    { id: "vs", dept: "動画作品（VTuber・実況者）", deptEn: "VTuber & Streamers", deptZh: "VTuber・游戏实况", handle: "@kb_akb_vs", url: "https://x.com/kb_akb_vs", shop: "秋葉原本館", sampleWork: "ホロライブ", tags: "ホロライブ / にじさんじ / ぶいすぽっ！ / ゲーム実況" },
+    { id: "char1", dept: "キャラ1（ゲーム・人気作品）", deptEn: "Character 1 (Games/Popular)", deptZh: "角色1（热门游戏/动漫）", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ" },
+    { id: "char2", dept: "キャラ2（アニメ・ゲーム）", deptEn: "Character 2 (Anime/Games)", deptZh: "角色2（动漫/游戏）", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン" },
+    { id: "jump", dept: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!" },
+    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", deptEn: "Live (Love Live! / =LOVE)", deptZh: "Live作品（Love Live!）", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系" },
+    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", deptEn: "Live (ProSeka / Vocaloid)", deptZh: "Live（世界计划/初音未来）", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ" },
+    { id: "live2", dept: "ライブ作品2", deptEn: "Live Series 2", deptZh: "Live作品2", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!" },
+    { id: "mens", dept: "秋葉原 MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー" }
+  ];
+
+  const DEFAULT_ARRIVALS = [
+    { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみコーナー展開中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "注目" },
+    { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中" },
+    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "注目" },
+    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中" }
+  ];
   let rawOriginalData = null;
 
   function fmtUnit(n, type) {
@@ -1393,6 +1569,9 @@
   }
 
   function getEntrancePoint() {
+    if (state.startFrom === "here" && state.userPos) {
+      return { x: state.userPos.x, y: state.userPos.y };
+    }
     const kindMap = { esc: "エスカレーター", ev: "エレベーター", stairs: "階段" };
     const wantKind = kindMap[state.startFrom] || "エスカレーター";
     let pts = state.items.filter(i => i.kind === wantKind);
@@ -1856,6 +2035,7 @@
       document.getElementById("headerTitle").textContent = state.title;
     }
     state.notice = String(raw.notice || "").trim();
+    state.arrivals = Array.isArray(raw.arrivals) ? raw.arrivals : [];
     updateNoticeBanner();
 
     const clean = [];
@@ -2768,6 +2948,25 @@
         }
       }
     }
+    // 現在地マーカー（3D：青いパルス円＋コンパス向き扇形）
+    if (state.userPos) {
+      const up = project(state.userPos.x, state.userPos.y, 240);
+      const ur = Math.max(7, 320 * fit);
+      if (state.compassOn && state.headingDeg !== null) {
+        const ang = ((state.headingDeg - state.yaw3d - 90) * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.moveTo(up[0], up[1]);
+        ctx.arc(up[0], up[1], ur * 3.4, ang - 0.42, ang + 0.42);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(37, 99, 235, 0.28)";
+        ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(up[0], up[1], ur * 1.65, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(37, 99, 235, 0.24)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(up[0], up[1], ur, 0, Math.PI * 2);
+      ctx.fillStyle = "#2563EB"; ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, 75 * fit); ctx.stroke();
+    }
     if (hasHi && !(state.tourStops && state.tourStops.length >= 2)) {
       for (let idx = 0; idx < sorted.length; idx++) {
         const it = sorted[idx].it;
@@ -3035,6 +3234,20 @@
       }
     }
 
+    // 2D現在地マーカー（青いパルス＋コンパス視界コーン）
+    if (state.userPos) {
+      const ux = state.userPos.x, uy = state.userPos.y;
+      if (state.compassOn && state.headingDeg !== null) {
+        const ang = ((state.headingDeg - 90) * Math.PI) / 180;
+        const coneR = pinR * 3.4;
+        const x1 = ux + Math.cos(ang - 0.42) * coneR, y1 = uy + Math.sin(ang - 0.42) * coneR;
+        const x2 = ux + Math.cos(ang + 0.42) * coneR, y2 = uy + Math.sin(ang + 0.42) * coneR;
+        markerLayer += `<path d="M ${ux} ${uy} L ${x1} ${y1} A ${coneR} ${coneR} 0 0 1 ${x2} ${y2} Z" fill="rgba(37,99,235,0.26)" pointer-events="none"/>`;
+      }
+      markerLayer += `<circle class="here-pulse" cx="${ux}" cy="${uy}" r="${pinR}" fill="rgba(37,99,235,0.32)" pointer-events="none"/>`;
+      markerLayer += `<circle cx="${ux}" cy="${uy}" r="${pinR * 0.65}" fill="#2563EB" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
+    }
+
     svg.innerHTML = out + labelLayer + routeLayer + markerLayer;
   }
 
@@ -3085,6 +3298,7 @@
       ${state.showRoute ? `
         <div class="start-row">
           <span>${escHtml(t.startFromLbl)}</span>
+          ${state.userPos ? `<button class="start-pill ${state.startFrom === "here" ? "active" : ""}" data-sfrom="here" type="button">${escHtml(t.startHere)}</button>` : ""}
           <button class="start-pill ${state.startFrom === "esc" ? "active" : ""}" data-sfrom="esc" type="button">${escHtml(t.startEsc)}</button>
           <button class="start-pill ${state.startFrom === "ev" ? "active" : ""}" data-sfrom="ev" type="button">${escHtml(t.startEv)}</button>
           <button class="start-pill ${state.startFrom === "stairs" ? "active" : ""}" data-sfrom="stairs" type="button">${escHtml(t.startStairs)}</button>
@@ -3204,6 +3418,11 @@
     const t = tr();
     document.getElementById("headerTitle").textContent = t.title;
     document.querySelector(".header-sub").textContent = t.sub;
+    const ptMap = document.getElementById("ptabMap"); if (ptMap) ptMap.textContent = t.ptabMap;
+    const ptNews = document.getElementById("ptabNews"); if (ptNews) ptNews.textContent = t.ptabNews;
+    const ptBuy = document.getElementById("ptabBuy"); if (ptBuy) ptBuy.textContent = t.ptabBuy;
+    const ptStore = document.getElementById("ptabStore"); if (ptStore) ptStore.textContent = t.ptabStore;
+    if (state.portalTab !== "map") renderPortalViews();
     document.getElementById("btn3d").textContent = t.btn3d;
     document.getElementById("resetViewBtn").textContent = t.resetView;
     const demoBtn = document.getElementById("demoToggleBtn");
@@ -3925,6 +4144,10 @@
     panAction = null;
     if (!done.moved && done.hitId) {
       const it = state.items.find(i => i.id === done.hitId);
+      if (state.pickingHere && it) {
+        setUserLocationByItem(it);
+        return;
+      }
       if (it && it.kind !== "柱") {
         highlightAndAnnounce([it], it.work || it.name || (it.flow ? `${it.kind}（${it.flow}）` : it.kind));
       }
@@ -4047,6 +4270,262 @@
   const demoToggleBtn = document.getElementById("demoToggleBtn");
   if (demoToggleBtn) demoToggleBtn.onclick = () => toggleDemoLayout();
 
+  // ===== 現在地QRチェックイン・手動セット・コンパス連動 =====
+  const hereBanner = document.getElementById("hereBanner");
+  const setHereBtn = document.getElementById("setHereBtn");
+  const compassBtn = document.getElementById("compassBtn");
+
+  function setUserLocationByItem(it) {
+    if (!it) return;
+    const lbl = it.kind === "棚" ? (it.shelfCode || getLocalizedWork(it) || trKind("棚")) : getFacilityDisplayName(it, false);
+    state.userPos = { x: it.cx, y: it.cy, label: lbl, itemId: it.id };
+    state.startFrom = "here";
+    state.pickingHere = false;
+    if (hereBanner) hereBanner.classList.remove("show");
+    if (setHereBtn) setHereBtn.classList.add("here-active");
+    statusMsg.innerHTML = `<span>🔵</span><span>${escHtml(tr().hereSetStatus(lbl))}</span>`;
+    renderSpotCard();
+    renderMap();
+  }
+
+  if (setHereBtn) {
+    setHereBtn.onclick = () => {
+      state.pickingHere = !state.pickingHere;
+      if (hereBanner) {
+        document.getElementById("hereBannerText").textContent = tr().herePickMsg;
+        hereBanner.classList.toggle("show", state.pickingHere);
+      }
+      setHereBtn.classList.toggle("here-active", state.pickingHere || Boolean(state.userPos));
+    };
+  }
+  const cancelHereBtn = document.getElementById("cancelHereBtn");
+  if (cancelHereBtn) {
+    cancelHereBtn.onclick = () => {
+      state.pickingHere = false;
+      hereBanner.classList.remove("show");
+    };
+  }
+
+  function handleOrientation(e) {
+    if (!state.compassOn) return;
+    const deg = typeof e.webkitCompassHeading === "number"
+      ? e.webkitCompassHeading
+      : (typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
+    if (deg === null || Number.isNaN(deg)) return;
+    state.headingDeg = deg;
+    if (state.userPos) {
+      if (state.isoMode) schedule3dRender();
+      else renderMap();
+    }
+  }
+  if (compassBtn) {
+    compassBtn.onclick = async () => {
+      state.compassOn = !state.compassOn;
+      compassBtn.classList.toggle("here-active", state.compassOn);
+      if (state.compassOn) {
+        if (!state.userPos) {
+          const ep = getEntrancePoint();
+          state.userPos = { x: ep.x, y: ep.y, label: tr().startEsc, itemId: "" };
+          state.startFrom = "here";
+        }
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          try { await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+        }
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        if (state.headingDeg === null) state.headingDeg = 0;
+        statusMsg.innerHTML = `<span>🧭</span><span>${escHtml(tr().compassOn)}</span>`;
+      } else {
+        window.removeEventListener("deviceorientation", handleOrientation, true);
+        statusMsg.innerHTML = `<span>🧭</span><span>${escHtml(tr().compassOff)}</span>`;
+      }
+      renderMap();
+    };
+  }
+
+  // ===== 4タブ統合ポータル切替（マップ / 入荷・X / 買取 / 店舗・決済） =====
+  function switchPortalTab(tab) {
+    state.portalTab = tab;
+    document.querySelectorAll("[data-ptab]").forEach(b => b.classList.toggle("active", b.getAttribute("data-ptab") === tab));
+    const mapCard = document.getElementById("portalMapCard");
+    const vNews = document.getElementById("portalNewsView");
+    const vBuy = document.getElementById("portalBuyView");
+    const vStore = document.getElementById("portalStoreView");
+    if (mapCard) mapCard.style.display = tab === "map" ? "flex" : "none";
+    if (vNews) vNews.classList.toggle("active", tab === "news");
+    if (vBuy) vBuy.classList.toggle("active", tab === "buy");
+    if (vStore) vStore.classList.toggle("active", tab === "store");
+    if (tab !== "map") renderPortalViews();
+    else renderMap();
+  }
+  document.querySelectorAll("[data-ptab]").forEach(b => {
+    b.onclick = () => switchPortalTab(b.getAttribute("data-ptab"));
+  });
+
+  function jumpToWorkOnMap(workName) {
+    switchPortalTab("map");
+    searchInput.value = workName;
+    runSearch(true);
+    if (state.highlightIds.size === 0) setDrawerOpen(true, "search");
+  }
+  function jumpToFacilityOnMap(kind) {
+    switchPortalTab("map");
+    const list = state.items.filter(it => it.kind === kind);
+    if (list.length) highlightAndAnnounce(list, trKind(kind), kind);
+  }
+
+  function renderPortalViews() {
+    const t = tr();
+    const isEn = state.lang === "en", isZh = state.lang === "zh";
+
+    // タブ2: 入荷・公式X連携
+    const vNews = document.getElementById("portalNewsView");
+    if (vNews && state.portalTab === "news") {
+      const feed = (state.arrivals && state.arrivals.length) ? state.arrivals : DEFAULT_ARRIVALS;
+      const filteredFeed = state.newsDeptFilter === "all" ? feed : feed.filter(a => a.deptId === state.newsDeptFilter);
+      const deptChips = [
+        ["all", isEn ? "All Depts" : (isZh ? "全部部门" : "すべて")],
+        ...KBOOKS_X_DEPTS.map(d => [d.id, isEn ? d.deptEn : (isZh ? d.deptZh : d.dept.split("（")[0])])
+      ];
+      vNews.innerHTML = `<div class="pv-inner">
+        <div class="pv-card">
+          <h3>📢 ${isEn ? "Latest Arrivals & Shelf Links" : (isZh ? "最新上新・活动与货架联动" : "最新入荷・フェア情報（売場マップ連動）")}</h3>
+          <div class="shop-filter-row" style="margin-bottom:10px;">
+            ${deptChips.map(([id, lbl]) => `<button type="button" class="shop-filter-pill ${state.newsDeptFilter === id ? "active" : ""}" data-ndf="${id}">${escHtml(lbl)}</button>`).join("")}
+          </div>
+          <div class="pv-grid">
+            ${filteredFeed.map((a, idx) => {
+              const deptObj = KBOOKS_X_DEPTS.find(d => d.id === a.deptId);
+              const tagCls = a.type === "買取強化" ? "buy" : (a.type === "フェア" ? "fair" : "hot");
+              return `<div class="pv-subcard">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span class="pv-tag ${tagCls}">${escHtml(a.type || "入荷")}</span>
+                  <span style="font-size:10.5px;color:#64748B;font-weight:700;">${escHtml(deptObj ? deptObj.handle : "")} ${escHtml(a.date || "")}</span>
+                </div>
+                <div style="font-size:13px;font-weight:800;color:#0F172A;line-height:1.4;">${escHtml(a.title)}</div>
+                <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+                  ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;">${escHtml(t.locateOnMap)}</button>` : ""}
+                  ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;">${escHtml(t.openX)}</a>` : ""}
+                </div>
+              </div>`;
+            }).join("") || `<div style="font-size:12.5px;color:#64748B;padding:8px;">該当部門のピックアップはまだありません。下の公式Xアカウントから最新ポストをご覧いただけます。</div>`}
+          </div>
+        </div>
+        <div class="pv-card">
+          <h3>𝕏 ${isEn ? "Official X (Twitter) Department Accounts" : (isZh ? "官方 X（Twitter）各部门账号" : "秋葉原本館・MEN'S館 公式X（旧Twitter）部門アカウント")}</h3>
+          <div class="pv-grid">
+            ${KBOOKS_X_DEPTS.map(d => `<div class="pv-subcard">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:12.5px;font-weight:900;color:#0F172A;">${escHtml(isEn ? d.deptEn : (isZh ? d.deptZh : d.dept))}</span>
+                <span class="pv-tag ${d.shop.includes("MEN") ? "buy" : ""}">${escHtml(d.shop)}</span>
+              </div>
+              <div style="font-size:11px;color:#475569;">${escHtml(d.tags)}</div>
+              <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;">
+                <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;font-size:11px;padding:4px 9px;">𝕏 ${escHtml(d.handle)}</a>
+                <button type="button" class="spot-btn" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;">${escHtml(t.locateOnMap)}</button>
+              </div>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+      vNews.querySelectorAll("[data-ndf]").forEach(b => { b.onclick = () => { state.newsDeptFilter = b.getAttribute("data-ndf"); renderPortalViews(); }; });
+      vNews.querySelectorAll("[data-jwork]").forEach(b => { b.onclick = () => jumpToWorkOnMap(b.getAttribute("data-jwork")); });
+    }
+
+    // タブ3: 買取ガイド
+    const vBuy = document.getElementById("portalBuyView");
+    if (vBuy && state.portalTab === "buy") {
+      vBuy.innerHTML = `<div class="pv-inner">
+        <div class="pv-card">
+          <h3>📦 ${isEn ? "Buyback Counter Guide" : (isZh ? "回收柜台指南" : "店頭買取のご案内・受付ルール")}</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="spot-btn primary" id="buyJumpMapBtn">📍 ${isEn ? "Locate Buyback Counters (1–8)" : (isZh ? "在地图上查看 1–8号回收柜台" : "1〜8番 買取カウンターをマップで見る")}</button>
+            <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 ${isEn ? "Official Honkan Page" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
+            <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 ${isEn ? "Official MEN'S Page" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
+          </div>
+          <div class="rule-item warn" style="margin-bottom:8px;">
+            <span>⚠️</span>
+            <div><strong>${isEn ? "Important Notice" : (isZh ? "重要提示" : "買取受付の重要ルール")}</strong><br>
+            ${isEn ? "• Please return to the store by 19:00 if holding a call ticket (Building entry closes 19:50).<br>• Early cutoff or numbered tickets may apply when crowded.<br>• Cheki (polaroid) buyback is NOT available at Akihabara Honkan."
+              : (isZh ? "・持有叫号单的顾客请于<strong>当日19:00前</strong>返回店内（大楼入馆截止19:50）。<br>・高峰期可能提前结束受理或发放整理券。<br>・秋叶原本馆不受理拍立得（Cheki）回收。"
+              : "・呼び出し番号をお持ちの方も<strong>必ず当日19:00まで</strong>に店内へお戻りください（ビル入館締切 19:50）。<br>・混雑状況により早めに受付終了・整理券対応となる場合があります。<br>・<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>")}
+            </div>
+          </div>
+          <div class="pv-grid">
+            <div class="pv-subcard"><strong>① ${isEn ? "Bring Items" : (isZh ? "① 携带商品" : "① 買取カウンターへお持ち込み")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "1 item to bulk lots welcome. Free appraisal." : (isZh ? "1件至大量商品均可，免费估价。" : "1点から大量持ち込みまで専門スタッフが無料査定。")}</span></div>
+            <div class="pv-subcard"><strong>② ${isEn ? "Receive Ticket" : (isZh ? "② 领取叫号单" : "② 受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "Wait in store or check call status." : (isZh ? "等待估价完成并留意叫号。" : "査定完了まで店内でお買い物等でお待ちいただけます。")}</span></div>
+            <div class="pv-subcard"><strong>③ ${isEn ? "ID Check & Cash" : (isZh ? "③ 核验身份证件并领款" : "③ 本人確認書類の提示・現金お渡し")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "Confirm price & receive cash on the spot." : (isZh ? "确认金额后当场现金支付。" : "査定金額をご確認いただき、その場で現金にてお支払い。")}</span></div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <h3>🪪 ${isEn ? "Required ID Documents" : (isZh ? "所需本人身份证件" : "必要な本人確認書類（有効期限内・原本のみ）")}</h3>
+          <div class="pay-badges">
+            <span class="pay-badge">マイナンバーカード</span><span class="pay-badge">運転免許証</span><span class="pay-badge">資格確認書</span>
+            <span class="pay-badge">在留カード</span><span class="pay-badge">学生証（現住所記載）</span><span class="pay-badge">障害者手帳</span>
+          </div>
+          <p style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.5;">
+            ※通知カード・コピー不可。2020年2月4日以降申請のパスポートは住所欄がないため別途補完書類が必要です。<br>
+            ※18歳未満（高校生含む）は保護者同意書（直筆・捺印）、小学生以下は保護者同伴が必要です。
+          </p>
+        </div>
+      </div>`;
+      const bJump = document.getElementById("buyJumpMapBtn");
+      if (bJump) bJump.onclick = () => jumpToFacilityOnMap("買い取りカウンター");
+    }
+
+    // タブ4: 店舗ルール・使用可能決済・アクセス
+    const vStore = document.getElementById("portalStoreView");
+    if (vStore && state.portalTab === "store") {
+      vStore.innerHTML = `<div class="pv-inner">
+        <div class="pv-card">
+          <h3>💳 ${isEn ? "Accepted Payment Methods" : (isZh ? "支持的支付方式" : "ご利用いただけるお支払い方法")}</h3>
+          <div style="margin-bottom:8px;">
+            <button type="button" class="spot-btn primary" id="payJumpMapBtn">📍 ${isEn ? "Locate Cashiers on Map" : (isZh ? "在地图上查看收银台" : "お会計レジをマップで見る")}</button>
+          </div>
+          <div style="font-size:11.5px;font-weight:800;color:#475569;margin-top:6px;">${isEn ? "Cash / Credit Cards" : (isZh ? "现金 / 信用卡" : "現金・クレジットカード")}</div>
+          <div class="pay-badges">
+            <span class="pay-badge">💴 現金</span><span class="pay-badge">VISA</span><span class="pay-badge">Mastercard</span><span class="pay-badge">JCB</span><span class="pay-badge">AMEX</span><span class="pay-badge">Diners</span><span class="pay-badge">Discover</span><span class="pay-badge">銀聯 UnionPay</span>
+          </div>
+          <div style="font-size:11.5px;font-weight:800;color:#475569;margin-top:10px;">${isEn ? "IC Cards / E-Money / QR" : (isZh ? "交通卡 / 电子货币 / 扫码支付" : "交通系IC・電子マネー・QR決済")}</div>
+          <div class="pay-badges">
+            <span class="pay-badge">Suica / PASMO等</span><span class="pay-badge">QUICPay</span><span class="pay-badge">iD</span><span class="pay-badge">nanaco</span><span class="pay-badge">WAON</span><span class="pay-badge">楽天Edy</span><span class="pay-badge">PayPay</span><span class="pay-badge">楽天ペイ</span><span class="pay-badge">Apple Pay / Google Pay</span>
+          </div>
+          <div class="rule-item warn" style="margin-top:10px;">
+            <span>🛂</span>
+            <div><strong>${isEn ? "Tax-Free Notice" : (isZh ? "免税说明" : "免税（Tax-Free）について")}</strong><br>
+            ${isEn ? "Tax-Free availability varies by period and item category. Please confirm with cashier staff before checkout."
+              : (isZh ? "免税服务因时期及商品类别而异，请在结账前出示护照并向收银员确认。"
+              : "免税対応の有無・条件は時期や商品により異なる場合があります。お会計前にレジスタッフへご確認ください。")}
+            </div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <h3>📋 ${isEn ? "Store Rules & Entry Guide" : (isZh ? "店内规则与入店指南" : "店内ルール・ご入店のご案内")}</h3>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div class="rule-item"><span>🚶</span><div><strong>${isEn ? "Opening Lineup (North Stairs)" : (isZh ? "开店排队（北侧楼梯优先）" : "開店時のご入店（ラジオ会館 北側階段優先）")}</strong><br>${isEn ? "At opening, guests lined up at the Radio Kaikan North Stairs are guided in first (for both shopping & buyback)." : (isZh ? "开店时由无线电会馆北侧楼梯排队顾客优先入场（购物与回收共通）。" : "開店時の入場はラジオ会館「北側階段」にお並びのお客様から優先案内となります（販売・買取共通）。")}</div></div>
+            <div class="rule-item"><span>⏰</span><div><strong>${isEn ? "Building Entry Cutoff: 19:50" : (isZh ? "入馆截止时间：19:50" : "ラジオ会館 入館締切 19:50")}</strong><br>${isEn ? "Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00." : (isZh ? "平日 12:00–20:00 ／ 周末及节假日 11:30–20:00。" : "営業時間：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（年中無休・施設休館日除く）。")}</div></div>
+            <div class="rule-item"><span>📷</span><div><strong>${isEn ? "No Photography / Food & Drinks" : (isZh ? "禁止拍照与饮食" : "店内撮影・ご飲食の禁止")}</strong><br>${isEn ? "Please refrain from taking photos/videos of products or eating/drinking inside the store." : (isZh ? "店内禁止拍摄商品及饮食。" : "他のお客様のご迷惑となるため、店内の無断撮影・ご飲食はご遠慮ください。")}</div></div>
+            <div class="rule-item"><span>🔞</span><div><strong>${isEn ? "Age-Restricted Area (18+)" : (isZh ? "18岁以上限制区域" : "成年向けコーナー（MEN'S館）")}</strong><br>${isEn ? "Guests under 18 are not permitted in the adult-only section." : (isZh ? "未满18岁禁止进入成人商品区域。" : "18歳未満（高校生含む）のお客様は成年向けコーナーへご入場いただけません。")}</div></div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <h3>📍 ${isEn ? "Access & Location" : (isZh ? "交通与地址" : "アクセス・店舗所在地")}</h3>
+          <div style="font-size:12.5px;color:#1E293B;line-height:1.6;">
+            <strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>
+            〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>
+            JR秋葉原駅 電気街口より徒歩約1分
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <a href="https://maps.google.com/?q=秋葉原ラジオ会館" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;">🗺 Googleマップで開く</a>
+            <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 秋葉原本館 公式</a>
+            <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 MEN'S館 公式</a>
+          </div>
+        </div>
+      </div>`;
+      const pJump = document.getElementById("payJumpMapBtn");
+      if (pJump) pJump.onclick = () => jumpToFacilityOnMap("レジ・カウンター");
+    }
+  }
+
   const INITIAL_EMBEDDED_DATA = {"format":"kbooks-gridmap/handover-v1","app":"kbooks-gridmap","version":1,"title":"秋葉原ラジオ会館 K-BOOKS 店内マップ（方眼版）","exportedAt":"2026-12-22T13:11:30.820Z","unit":"mm","coordinateSystem":{"origin":"図面全体の左上の角","x":"右向きが正","y":"下向きが正","unit":"mm"},"canvas":{"width":22571,"height":34849},"grid":{"cell":7.03125,"major":900},"kinds":{"棚":{"color":"#0f766e","fill":"#d5f5ee"},"柱":{"color":"#334155","fill":"#94a3b8"},"エレベーター":{"color":"#2563eb","fill":"#dbeafe"},"エスカレーター":{"color":"#db2777","fill":"#fce7f3"},"階段":{"color":"#7c3aed","fill":"#ede9fe"},"レジ・カウンター":{"color":"#dc2626","fill":"#fee2e2"},"買い取りカウンター":{"color":"#ea580c","fill":"#ffedd5"},"作業カウンター":{"color":"#d97706","fill":"#fef3c7"},"出入口":{"color":"#0891b2","fill":"#cffafe"},"部屋":{"color":"#a16207","fill":"#fef9e7"},"その他":{"color":"#64748b","fill":"#f1f5f9"}},"counts":{"棚":588,"柱":12,"エスカレーター":4,"レジ・カウンター":8,"買い取りカウンター":8,"作業カウンター":5,"エレベーター":2,"階段":2,"その他":15},"items":[{"h":407.8125,"id":"n9tc","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":30857.5},{"h":210.9375,"id":"n9td","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":30857.5},{"h":196.875,"id":"n9te","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":31068.4375},{"h":196.875,"id":"n9tf","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":31068.4375},{"h":210.9375,"id":"n9th","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":30857.5},{"h":196.875,"id":"n9ti","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":31068.4375},{"h":210.9375,"id":"n9tj","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":30857.5},{"h":210.9375,"id":"nvyq","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":30857.5},{"h":196.875,"id":"nffo","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":31068.4375},{"h":210.9375,"id":"nffp","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":30857.5},{"h":196.875,"id":"nffq","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":31068.4375},{"h":210.9375,"id":"nffr","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":30857.5},{"h":196.875,"id":"nffs","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":31068.4375},{"h":210.9375,"id":"nfft","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":30857.5},{"h":196.875,"id":"nffu","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":31068.4375},{"h":210.9375,"id":"nffv","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":30857.5},{"h":196.875,"id":"nffx","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":31068.4375},{"h":210.9375,"id":"nffy","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":30857.5},{"h":196.875,"id":"nffz","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":31068.4375},{"h":210.9375,"id":"nfg0","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":30857.5},{"h":196.875,"id":"nfg1","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":31068.4375},{"h":407.8125,"id":"nfg2","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":30857.5},{"h":407.8125,"id":"n1hoy","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":29563.75},{"h":210.9375,"id":"n1hoz","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":29563.75},{"h":196.875,"id":"n1hp0","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":29774.6875},{"h":196.875,"id":"n1hp1","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":29774.6875},{"h":210.9375,"id":"n1hp2","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":29563.75},{"h":196.875,"id":"n1hp3","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":29774.6875},{"h":210.9375,"id":"n1hp4","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":29563.75},{"h":210.9375,"id":"n1hp5","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":29563.75},{"h":196.875,"id":"n1hp6","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":29774.6875},{"h":210.9375,"id":"n1hp7","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":29563.75},{"h":196.875,"id":"n1hp8","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":29774.6875},{"h":210.9375,"id":"n1hp9","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":29563.75},{"h":196.875,"id":"n1hpa","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":29774.6875},{"h":210.9375,"id":"n1hpb","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":29563.75},{"h":196.875,"id":"n1hpc","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":29774.6875},{"h":210.9375,"id":"n1hpd","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":29563.75},{"h":196.875,"id":"n1hpe","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":29774.6875},{"h":210.9375,"id":"n1hpf","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":29563.75},{"h":196.875,"id":"n1hpg","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":29774.6875},{"h":210.9375,"id":"n1hph","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":29563.75},{"h":196.875,"id":"n1hpi","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":29774.6875},{"h":407.8125,"id":"n1hpj","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":29563.75},{"h":407.8125,"id":"n1hpk","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":28255.9375},{"h":210.9375,"id":"n1hpl","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":28255.9375},{"h":196.875,"id":"n1hpm","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":28466.875},{"h":196.875,"id":"n1hpn","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":28466.875},{"h":210.9375,"id":"n1hpo","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":28255.9375},{"h":196.875,"id":"n1hpp","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":28466.875},{"h":210.9375,"id":"n1hpq","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":28255.9375},{"h":210.9375,"id":"n1hpr","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":28255.9375},{"h":196.875,"id":"n1hps","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":28466.875},{"h":210.9375,"id":"n1hpt","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":28255.9375},{"h":196.875,"id":"n1hpu","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":28466.875},{"h":210.9375,"id":"n1hpv","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":28255.9375},{"h":196.875,"id":"n1hpw","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":28466.875},{"h":210.9375,"id":"n1hpx","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":28255.9375},{"h":196.875,"id":"n1hpy","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":28466.875},{"h":210.9375,"id":"n1hpz","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":28255.9375},{"h":196.875,"id":"n1hq0","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":28466.875},{"h":210.9375,"id":"n1hq1","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":28255.9375},{"h":196.875,"id":"n1hq2","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":28466.875},{"h":210.9375,"id":"n1hq3","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":28255.9375},{"h":196.875,"id":"n1hq4","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":28466.875},{"h":407.8125,"id":"n1hq5","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":28255.9375},{"h":407.8125,"id":"n1hq6","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":26948.125},{"h":210.9375,"id":"n1hq7","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":26948.125},{"h":196.875,"id":"n1hq8","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":27159.0625},{"h":196.875,"id":"n1hq9","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":27159.0625},{"h":210.9375,"id":"n1hqa","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":26948.125},{"h":196.875,"id":"n1hqb","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":27159.0625},{"h":210.9375,"id":"n1hqc","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":26948.125},{"h":210.9375,"id":"n1hqd","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":26948.125},{"h":196.875,"id":"n1hqe","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":27159.0625},{"h":210.9375,"id":"n1hqf","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":26948.125},{"h":196.875,"id":"n1hqg","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":27159.0625},{"h":210.9375,"id":"n1hqh","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":26948.125},{"h":196.875,"id":"n1hqi","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":27159.0625},{"h":210.9375,"id":"n1hqj","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":26948.125},{"h":196.875,"id":"n1hqk","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":27159.0625},{"h":210.9375,"id":"n1hql","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":26948.125},{"h":196.875,"id":"n1hqm","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":27159.0625},{"h":210.9375,"id":"n1hqn","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":26948.125},{"h":196.875,"id":"n1hqo","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":27159.0625},{"h":210.9375,"id":"n1hqp","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":26948.125},{"h":196.875,"id":"n1hqq","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":27159.0625},{"h":407.8125,"id":"n1hqr","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":26948.125},{"h":407.8125,"id":"n1hqs","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":25647.3438},{"h":210.9375,"id":"n1hqt","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":25647.3438},{"h":196.875,"id":"n1hqu","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":25858.2813},{"h":196.875,"id":"n1hqv","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":25858.2813},{"h":210.9375,"id":"n1hqw","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":25647.3438},{"h":196.875,"id":"n1hqx","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":25858.2813},{"h":210.9375,"id":"n1hqy","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":25647.3438},{"h":210.9375,"id":"n1hqz","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":25647.3438},{"h":196.875,"id":"n1hr0","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":25858.2813},{"h":210.9375,"id":"n1hr1","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":25647.3438},{"h":196.875,"id":"n1hr2","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":25858.2813},{"h":210.9375,"id":"n1hr3","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":25647.3438},{"h":196.875,"id":"n1hr4","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":25858.2813},{"h":210.9375,"id":"n1hr5","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":25647.3438},{"h":196.875,"id":"n1hr6","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":25858.2813},{"h":210.9375,"id":"n1hr7","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":25647.3438},{"h":196.875,"id":"n1hr8","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":25858.2813},{"h":210.9375,"id":"n1hr9","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":25647.3438},{"h":196.875,"id":"n1hra","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":25858.2813},{"h":210.9375,"id":"n1hrb","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":25647.3438},{"h":196.875,"id":"n1hrc","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":25858.2813},{"h":407.8125,"id":"n1hrd","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":25647.3438},{"h":407.8125,"id":"n1hre","kind":"棚","name":"","note":"","w":98.4375,"x":12674.8125,"y":24339.5313},{"h":210.9375,"id":"n1hrf","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":24339.5313},{"h":196.875,"id":"n1hrg","kind":"棚","name":"","note":"","w":464.0625,"x":12210.75,"y":24550.4688},{"h":196.875,"id":"n1hrh","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":24550.4688},{"h":210.9375,"id":"n1hri","kind":"棚","name":"","note":"","w":900,"x":11310.75,"y":24339.5313},{"h":196.875,"id":"n1hrj","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":24550.4688},{"h":210.9375,"id":"n1hrk","kind":"棚","name":"","note":"","w":900,"x":10410.75,"y":24339.5313},{"h":210.9375,"id":"n1hrl","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":24339.5313},{"h":196.875,"id":"n1hrm","kind":"棚","name":"","note":"","w":907.0313,"x":9503.7188,"y":24550.4688},{"h":210.9375,"id":"n1hrn","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":24339.5313},{"h":196.875,"id":"n1hro","kind":"棚","name":"","note":"","w":900,"x":8603.7187,"y":24550.4688},{"h":210.9375,"id":"n1hrp","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":24339.5313},{"h":196.875,"id":"n1hrq","kind":"棚","name":"","note":"","w":907.0313,"x":7696.6874,"y":24550.4688},{"h":210.9375,"id":"n1hrr","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":24339.5313},{"h":196.875,"id":"n1hrs","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":24550.4688},{"h":210.9375,"id":"n1hrt","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":24339.5313},{"h":196.875,"id":"n1hru","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":24550.4688},{"h":210.9375,"id":"n1hrv","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":24339.5313},{"h":196.875,"id":"n1hrw","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":24550.4688},{"h":210.9375,"id":"n1hrx","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":24339.5313},{"h":196.875,"id":"n1hry","kind":"棚","name":"","note":"","w":900,"x":4089.6562,"y":24550.4688},{"h":407.8125,"id":"n1hrz","kind":"棚","name":"","note":"","w":105.4688,"x":3984.1875,"y":24339.5313},{"h":400.7813,"id":"n1hs0","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":23038.75},{"h":196.875,"id":"n1hs2","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":23242.6563},{"h":203.9063,"id":"n1hs3","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":23038.75},{"h":203.9063,"id":"n1hs4","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":23038.75},{"h":196.875,"id":"n1hs5","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":23242.6563},{"h":203.9063,"id":"n1hs6","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":23038.75},{"h":196.875,"id":"n1hs7","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":23242.6563},{"h":400.7813,"id":"n1hs8","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":23038.75},{"h":400.7813,"id":"n1hs9","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":21730.9375},{"h":196.875,"id":"n1hsa","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":21934.8438},{"h":203.9063,"id":"n1hsb","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":21730.9375},{"h":203.9063,"id":"n1hsc","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":21730.9375},{"h":196.875,"id":"n1hsd","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":21934.8438},{"h":203.9063,"id":"n1hse","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":21730.9375},{"h":196.875,"id":"n1hsf","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":21934.8438},{"h":400.7813,"id":"n1hsg","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":21730.9375},{"h":400.7813,"id":"n1hsp","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":20430.1563},{"h":196.875,"id":"n1hsq","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":20634.0625},{"h":203.9063,"id":"n1hsr","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":20430.1563},{"h":203.9063,"id":"n1hss","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":20430.1563},{"h":196.875,"id":"n1hst","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":20634.0625},{"h":203.9063,"id":"n1hsu","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":20430.1563},{"h":196.875,"id":"n1hsv","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":20634.0625},{"h":400.7813,"id":"n1hsw","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":20430.1563},{"h":400.7813,"id":"n1hsx","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":19122.3438},{"h":196.875,"id":"n1hsy","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":19326.25},{"h":203.9063,"id":"n1hsz","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":19122.3438},{"h":203.9063,"id":"n1ht0","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":19122.3438},{"h":196.875,"id":"n1ht1","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":19326.25},{"h":203.9063,"id":"n1ht2","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":19122.3438},{"h":196.875,"id":"n1ht3","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":19326.25},{"h":400.7813,"id":"n1ht4","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":19122.3438},{"h":400.7813,"id":"n1ht5","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":17814.5313},{"h":196.875,"id":"n1ht6","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":18018.4375},{"h":203.9063,"id":"n1ht7","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":17814.5313},{"h":203.9063,"id":"n1ht8","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":17814.5313},{"h":196.875,"id":"n1ht9","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":18018.4375},{"h":203.9063,"id":"n1hta","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":17814.5313},{"h":196.875,"id":"n1htb","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":18018.4375},{"h":400.7813,"id":"n1htc","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":17814.5313},{"h":400.7813,"id":"n1htd","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":16513.75},{"h":196.875,"id":"n1hte","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":16717.6563},{"h":203.9063,"id":"n1htf","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":16513.75},{"h":203.9063,"id":"n1htg","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":16513.75},{"h":196.875,"id":"n1hth","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":16717.6563},{"h":203.9063,"id":"n1hti","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":16513.75},{"h":196.875,"id":"n1htj","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":16717.6563},{"h":400.7813,"id":"n1htk","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":16513.75},{"h":400.7813,"id":"n1htl","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":15205.9375},{"h":196.875,"id":"n1htm","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":15409.8438},{"h":203.9063,"id":"n1htn","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":15205.9375},{"h":203.9063,"id":"n1hto","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":15205.9375},{"h":196.875,"id":"n1htp","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":15409.8438},{"h":203.9063,"id":"n1htq","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":15205.9375},{"h":196.875,"id":"n1htr","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":15409.8438},{"h":400.7813,"id":"n1hts","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":15205.9375},{"h":400.7813,"id":"n1htt","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":13898.125},{"h":196.875,"id":"n1htu","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":14102.0313},{"h":203.9063,"id":"n1htv","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":13898.125},{"h":203.9063,"id":"n1htw","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":13898.125},{"h":196.875,"id":"n1htx","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":14102.0313},{"h":203.9063,"id":"n1hty","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":13898.125},{"h":196.875,"id":"n1htz","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":14102.0313},{"h":400.7813,"id":"n1hu0","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":13898.125},{"h":400.7813,"id":"n1hu1","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":12597.3438},{"h":196.875,"id":"n1hu2","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":12801.25},{"h":203.9063,"id":"n1hu3","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":12597.3438},{"h":203.9063,"id":"n1hu4","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":12597.3438},{"h":196.875,"id":"n1hu5","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":12801.25},{"h":203.9063,"id":"n1hu6","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":12597.3438},{"h":196.875,"id":"n1hu7","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":12801.25},{"h":400.7813,"id":"n1hu8","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":12597.3438},{"h":400.7813,"id":"n1hu9","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":11296.5625},{"h":196.875,"id":"n1hua","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":11500.4688},{"h":203.9063,"id":"n1hub","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":11296.5625},{"h":203.9063,"id":"n1huc","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":11296.5625},{"h":196.875,"id":"n1hud","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":11500.4688},{"h":203.9063,"id":"n1hue","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":11296.5625},{"h":196.875,"id":"n1huf","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":11500.4688},{"h":400.7813,"id":"n1hug","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":11296.5625},{"h":400.7813,"id":"n1huh","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":9981.7188},{"h":196.875,"id":"n1hui","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":10185.625},{"h":203.9063,"id":"n1huj","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":9981.7188},{"h":203.9063,"id":"n1huk","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":9981.7188},{"h":196.875,"id":"n1hul","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":10185.625},{"h":203.9063,"id":"n1hum","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":9981.7188},{"h":196.875,"id":"n1hun","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":10185.625},{"h":400.7813,"id":"n1huo","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":9981.7188},{"h":400.7813,"id":"n1hup","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":8680.9375},{"h":196.875,"id":"n1huq","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":8884.8438},{"h":203.9063,"id":"n1hur","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":8680.9375},{"h":203.9063,"id":"n1hus","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":8680.9375},{"h":196.875,"id":"n1hut","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":8884.8438},{"h":203.9063,"id":"n1huu","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":8680.9375},{"h":196.875,"id":"n1huv","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":8884.8438},{"h":400.7813,"id":"n1huw","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":8680.9375},{"h":400.7813,"id":"n1hux","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":7380.1563},{"h":196.875,"id":"n1huy","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":7584.0625},{"h":203.9063,"id":"n1huz","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":7380.1563},{"h":203.9063,"id":"n1hv0","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":7380.1563},{"h":196.875,"id":"n1hv1","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":7584.0625},{"h":203.9063,"id":"n1hv2","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":7380.1563},{"h":196.875,"id":"n1hv3","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":7584.0625},{"h":400.7813,"id":"n1hv4","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":7380.1563},{"h":400.7813,"id":"n1hv5","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":6065.3125},{"h":196.875,"id":"n1hv6","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":6269.2188},{"h":203.9063,"id":"n1hv7","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":6065.3125},{"h":203.9063,"id":"n1hv8","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":6065.3125},{"h":196.875,"id":"n1hv9","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":6269.2188},{"h":203.9063,"id":"n1hva","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":6065.3125},{"h":196.875,"id":"n1hvb","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":6269.2188},{"h":400.7813,"id":"n1hvc","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":6065.3125},{"h":400.7813,"id":"n1hvd","kind":"棚","name":"","note":"","w":133.5938,"x":6775.5938,"y":4764.5313},{"h":196.875,"id":"n1hve","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":4968.4375},{"h":203.9063,"id":"n1hvf","kind":"棚","name":"","note":"","w":885.9375,"x":5889.6562,"y":4764.5313},{"h":203.9063,"id":"n1hvg","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":4764.5313},{"h":196.875,"id":"n1hvh","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":4968.4375},{"h":203.9063,"id":"n1hvi","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":4764.5313},{"h":196.875,"id":"n1hvj","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":4968.4375},{"h":400.7813,"id":"n1hvk","kind":"棚","name":"","note":"","w":119.5313,"x":3977.1563,"y":4764.5313},{"h":400.7813,"id":"n1hvq","kind":"棚","name":"","note":"","w":112.5,"x":8589.6562,"y":3463.75},{"h":203.9063,"id":"n1hvr","kind":"棚","name":"","note":"","w":892.9688,"x":7696.6874,"y":3463.75},{"h":196.875,"id":"n1hvs","kind":"棚","name":"","note":"","w":892.9688,"x":7696.6874,"y":3667.6563},{"h":203.9063,"id":"n1hw1","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":3463.75},{"h":196.875,"id":"n1hw2","kind":"棚","name":"","note":"","w":900,"x":6796.6875,"y":3667.6563},{"h":203.9063,"id":"n1hw3","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":3463.75},{"h":196.875,"id":"n1hw4","kind":"棚","name":"","note":"","w":907.0313,"x":5889.6563,"y":3667.6563},{"h":203.9063,"id":"n1hw5","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":3463.75},{"h":196.875,"id":"n1hw6","kind":"棚","name":"","note":"","w":900,"x":4989.6562,"y":3667.6563},{"h":203.9063,"id":"n1hw9","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":3463.75},{"h":196.875,"id":"n1hwa","kind":"棚","name":"","note":"","w":892.9688,"x":4096.6875,"y":3667.6563},{"h":400.7813,"id":"n1hwb","kind":"棚","name":"","note":"","w":112.5,"x":3984.1875,"y":3463.75},{"h":400.7813,"id":"n1hwf","kind":"棚","name":"","note":"","w":112.5,"x":11219.3437,"y":2148.9063},{"h":203.9063,"id":"n1hwh","kind":"棚","name":"","note":"","w":900,"x":10319.3437,"y":2148.9063},{"h":196.875,"id":"n1hwi","kind":"棚","name":"","note":"","w":900,"x":10319.3437,"y":2352.8125},{"h":203.9063,"id":"n1hwj","kind":"棚","name":"","note":"","w":900,"x":9419.3437,"y":2148.9063},{"h":196.875,"id":"n1hwk","kind":"棚","name":"","note":"","w":900,"x":9419.3437,"y":2352.8125},{"h":203.9063,"id":"n1hwl","kind":"棚","name":"","note":"","w":907.0313,"x":8512.3124,"y":2148.9063},{"h":196.875,"id":"n1hwm","kind":"棚","name":"","note":"","w":907.0313,"x":8512.3124,"y":2352.8125},{"h":203.9063,"id":"n1hwn","kind":"棚","name":"","note":"","w":900,"x":7612.3125,"y":2148.9063},{"h":196.875,"id":"n1hwo","kind":"棚","name":"","note":"","w":900,"x":7612.3125,"y":2352.8125},{"h":203.9063,"id":"n1hwt","kind":"棚","name":"","note":"","w":907.0313,"x":6705.2813,"y":2148.9063},{"h":196.875,"id":"n1hwu","kind":"棚","name":"","note":"","w":907.0313,"x":6705.2813,"y":2352.8125},{"h":203.9063,"id":"n1hwv","kind":"棚","name":"","note":"","w":900,"x":5805.2812,"y":2148.9063},{"h":196.875,"id":"n1hww","kind":"棚","name":"","note":"","w":900,"x":5805.2812,"y":2352.8125},{"h":203.9063,"id":"n1hwx","kind":"棚","name":"","note":"","w":900,"x":4905.2812,"y":2148.9063},{"h":196.875,"id":"n1hwy","kind":"棚","name":"","note":"","w":900,"x":4905.2812,"y":2352.8125},{"h":203.9063,"id":"n1hwz","kind":"棚","name":"","note":"","w":907.0313,"x":3998.25,"y":2148.9063},{"h":196.875,"id":"n1hx0","kind":"棚","name":"","note":"","w":907.0313,"x":3998.25,"y":2352.8125},{"h":400.7813,"id":"n1hx1","kind":"棚","name":"","note":"","w":112.5,"x":3885.75,"y":2148.9063},{"h":400.7813,"id":"n1hx2","kind":"棚","name":"","note":"","w":112.5,"x":11219.3437,"y":827.0313},{"h":196.875,"id":"n1hx4","kind":"棚","name":"","note":"","w":900,"x":10319.3437,"y":1030.9375},{"h":196.875,"id":"n1hx6","kind":"棚","name":"","note":"","w":900,"x":9419.3437,"y":1030.9375},{"h":196.875,"id":"n1hx8","kind":"棚","name":"","note":"","w":907.0313,"x":8512.3124,"y":1030.9375},{"h":196.875,"id":"n1hxa","kind":"棚","name":"","note":"","w":900,"x":7612.3125,"y":1030.9375},{"h":196.875,"id":"n1hxc","kind":"棚","name":"","note":"","w":907.0313,"x":6705.2813,"y":1030.9375},{"h":196.875,"id":"n1hxe","kind":"棚","name":"","note":"","w":900,"x":5805.2812,"y":1030.9375},{"h":196.875,"id":"n1hxg","kind":"棚","name":"","note":"","w":900,"x":4905.2812,"y":1030.9375},{"h":196.875,"id":"n1hxi","kind":"棚","name":"","note":"","w":907.0313,"x":3998.25,"y":1030.9375},{"h":196.875,"id":"n1hxl","kind":"棚","name":"","note":"","w":442.9688,"x":3555.2813,"y":1030.9375},{"h":1012.5,"id":"n1hxn","kind":"棚","name":"","note":"","w":217.9688,"x":13286.5313,"y":19291.0938},{"h":253.125,"id":"n1hxo","kind":"棚","name":"","note":"","w":1012.5,"x":13504.5,"y":19037.9688},{"face":"f066","h":1012.5,"id":"n1hxp","kind":"棚","name":"","note":"","refId":"s0263","w":218.5313,"x":13292.9999,"y":12280.9375},{"face":"f065","h":205.9375,"id":"n1hxq","kind":"棚","name":"","note":"","refId":"s0262","w":1012.5,"x":13511.5312,"y":12075},{"face":"f070","h":210.5625,"id":"n1hxr","kind":"棚","name":"","note":"","refId":"s0275","w":1012.5,"x":13511.5312,"y":13293.4375},{"h":1012.5,"id":"n1hxv","kind":"棚","name":"","note":"","w":91.4063,"x":13834.9688,"y":26301.25},{"h":1012.5,"id":"n1hy9","kind":"柱","name":"","note":"","w":1012.5,"x":13926.375,"y":26301.25},{"h":1012.5,"id":"n1hya","kind":"柱","name":"","note":"","w":1012.5,"x":13926.375,"y":32320},{"h":1012.5,"id":"n1hyb","kind":"柱","name":"","note":"","w":1012.5,"x":13504.5,"y":19291.0938},{"h":1012.5,"id":"n1hyc","kind":"柱","name":"","note":"","w":1012.5,"x":13511.5312,"y":12280.9375},{"h":1012.5,"id":"n1hyd","kind":"棚","name":"","note":"","w":218.5313,"x":14523.4688,"y":12280.9375},{"h":1012.5,"id":"n1hye","kind":"棚","name":"","note":"","w":218.5313,"x":13314.0938,"y":4708.2813},{"h":205.9375,"id":"n1hyf","kind":"棚","name":"","note":"","w":1012.5,"x":13532.625,"y":4502.3438},{"h":210.5625,"id":"n1hyg","kind":"棚","name":"","note":"","w":1012.5,"x":13532.625,"y":5720.7813},{"h":1012.5,"id":"n1hyh","kind":"柱","name":"","note":"","w":1012.5,"x":13532.625,"y":4708.2813},{"h":1012.5,"id":"n1hyi","kind":"棚","name":"","note":"","w":218.5313,"x":14544.5625,"y":4708.2813},{"h":935.1563,"id":"n1hyj","kind":"棚","name":"","note":"","w":217.9688,"x":14517,"y":19291.0938},{"h":91.4063,"id":"n1hyk","kind":"棚","name":"","note":"","w":794.5313,"x":14734.9688,"y":20134.8438},{"h":91.4063,"id":"n1hyl","kind":"棚","name":"","note":"","w":907.0313,"x":15529.5,"y":20134.8438},{"h":98.4375,"id":"n1hym","kind":"棚","name":"","note":"","w":597.6563,"x":16436.5313,"y":20134.8438},{"h":98.4375,"id":"n1hyn","kind":"棚","name":"","note":"","w":710.1563,"x":17034.1875,"y":20134.8438},{"h":914.0625,"id":"n1hyp","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":8076.25},{"h":892.9688,"id":"n1hyq","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":8990.3125},{"h":907.0313,"id":"n1hyr","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":9883.2813},{"h":907.0313,"id":"n1hys","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":10790.3125},{"h":907.0313,"id":"n1hyt","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":11697.3438},{"h":900,"id":"n1hyu","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":12604.375},{"h":907.0313,"id":"n1hyv","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":13504.375},{"h":900,"id":"n1hyw","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":14411.4063},{"h":907.0313,"id":"n1hyx","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":15311.4063},{"h":907.0313,"id":"n1hyy","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":16218.4375},{"h":892.9688,"id":"n1hyz","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":17125.4688},{"h":914.0625,"id":"n1hz0","kind":"棚","name":"","note":"","w":133.5938,"x":8245.1249,"y":18018.4375},{"h":914.0625,"id":"n1hz1","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":17209.8438},{"h":892.9688,"id":"n1hz2","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":16316.875},{"h":914.0625,"id":"n1hz3","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":15402.8125},{"h":892.9688,"id":"n1hz4","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":14509.8438},{"h":907.0313,"id":"n1hz5","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":13602.8125},{"h":907.0313,"id":"n1hz6","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":12695.7813},{"h":900,"id":"n1hz7","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":11795.7813},{"h":907.0313,"id":"n1hz8","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":10888.75},{"h":900,"id":"n1hz9","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":9988.75},{"h":907.0313,"id":"n1hza","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":9081.7188},{"h":907.0313,"id":"n1hzb","kind":"棚","name":"","note":"","w":98.4375,"x":11050.5937,"y":8174.6875},{"h":1012.5,"id":"n1hzc","kind":"柱","name":"","note":"","w":1012.5,"x":21168.5625,"y":4708.2813},{"h":1012.5,"id":"n1hzd","kind":"柱","name":"","note":"","w":1012.5,"x":21168.5625,"y":12309.0625},{"h":1012.5,"id":"n1hze","kind":"柱","name":"","note":"","w":1012.5,"x":876.375,"y":32320},{"h":1012.5,"id":"n1hzf","kind":"柱","name":"","note":"","w":1012.5,"x":299.8125,"y":26209.8438},{"h":1012.5,"id":"n1hzg","kind":"柱","name":"","note":"","w":1012.5,"x":299.8125,"y":19270},{"h":1012.5,"id":"n1hzh","kind":"柱","name":"","note":"","w":1012.5,"x":299.8125,"y":12168.4375},{"h":1012.5,"id":"n1hzi","kind":"柱","name":"","note":"","w":1012.5,"x":299.8125,"y":4722.3438},{"h":400.7813,"id":"n2g1","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":16956.7188},{"h":203.9063,"id":"n2g2","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":17153.5938},{"h":196.875,"id":"n2g3","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":16956.7188},{"h":203.9063,"id":"n2g4","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":17153.5938},{"h":196.875,"id":"n2g5","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":16956.7188},{"h":203.9063,"id":"n2g6","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":17153.5938},{"h":196.875,"id":"n2g7","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":16956.7188},{"h":203.9063,"id":"n2g8","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":17153.5938},{"h":196.875,"id":"n2g9","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":16956.7188},{"h":203.9063,"id":"n5hx","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":17153.5938},{"h":196.875,"id":"n5hy","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":16956.7188},{"h":203.9063,"id":"n5hz","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":17153.5938},{"h":196.875,"id":"n5i0","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":16956.7188},{"h":203.9063,"id":"n5i1","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":17153.5938},{"h":196.875,"id":"n5i2","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":16956.7188},{"h":400.7813,"id":"n5i3","kind":"棚","name":"","note":"","w":98.4375,"x":19973.25,"y":16956.7188},{"h":400.7813,"id":"n5i4","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":15655.9375},{"h":203.9063,"id":"n5i5","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":15852.8125},{"h":196.875,"id":"n5i6","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":15655.9375},{"h":203.9063,"id":"n5i7","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":15852.8125},{"h":196.875,"id":"n5i8","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":15655.9375},{"h":203.9063,"id":"n5i9","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":15852.8125},{"h":196.875,"id":"n5ia","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":15655.9375},{"h":203.9063,"id":"n5ib","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":15852.8125},{"h":196.875,"id":"n5ic","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":15655.9375},{"h":203.9063,"id":"n5id","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":15852.8125},{"h":196.875,"id":"n5ie","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":15655.9375},{"h":203.9063,"id":"n5if","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":15852.8125},{"h":196.875,"id":"n5ig","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":15655.9375},{"h":203.9063,"id":"n5ih","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":15852.8125},{"h":196.875,"id":"n5ii","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":15655.9375},{"h":400.7813,"id":"n5ij","kind":"棚","name":"","note":"","w":98.4375,"x":19973.25,"y":15655.9375},{"h":400.7813,"id":"n5ik","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":14341.0938},{"h":203.9063,"id":"n5il","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":14537.9688},{"h":196.875,"id":"n5im","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":14341.0938},{"h":203.9063,"id":"n5in","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":14537.9688},{"h":196.875,"id":"n5io","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":14341.0938},{"h":203.9063,"id":"n5ip","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":14537.9688},{"h":196.875,"id":"n5iq","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":14341.0938},{"h":203.9063,"id":"n5ir","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":14537.9688},{"h":196.875,"id":"n5is","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":14341.0938},{"h":203.9063,"id":"n5it","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":14537.9688},{"h":196.875,"id":"n5iu","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":14341.0938},{"h":203.9063,"id":"n5iv","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":14537.9688},{"h":196.875,"id":"n5iw","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":14341.0938},{"h":203.9063,"id":"n5ix","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":14537.9688},{"h":196.875,"id":"n5iy","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":14341.0938},{"h":400.7813,"id":"n5iz","kind":"棚","name":"","note":"","w":98.4375,"x":19973.25,"y":14341.0938},{"h":203.9063,"id":"n5j0","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":13237.1875},{"h":196.875,"id":"n5j1","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":13040.3125},{"h":203.9063,"id":"n5j2","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":13237.1875},{"h":196.875,"id":"n5j3","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":13040.3125},{"h":203.9063,"id":"n5j4","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":13237.1875},{"h":196.875,"id":"n5j5","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":13040.3125},{"h":203.9063,"id":"n5j6","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":13237.1875},{"h":196.875,"id":"n5j7","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":13040.3125},{"h":203.9063,"id":"n5j8","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":13237.1875},{"h":196.875,"id":"n5j9","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":13040.3125},{"h":400.7813,"id":"n5ja","kind":"棚","name":"","note":"","w":98.4375,"x":19973.25,"y":13040.3125},{"h":203.9063,"id":"n5jb","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":11936.4063},{"h":196.875,"id":"n5jc","kind":"棚","name":"","note":"","w":892.9688,"x":15459.1875,"y":11739.5313},{"h":203.9063,"id":"n5jd","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":11936.4063},{"h":196.875,"id":"n5je","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":11739.5313},{"h":203.9063,"id":"n5jf","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":11936.4063},{"h":196.875,"id":"n5jg","kind":"棚","name":"","note":"","w":914.0625,"x":17252.1562,"y":11739.5313},{"h":203.9063,"id":"n5jh","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":11936.4063},{"h":196.875,"id":"n5ji","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":11739.5313},{"h":203.9063,"id":"n5jj","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":11936.4063},{"h":196.875,"id":"n5jk","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":11739.5313},{"h":400.7813,"id":"n5jl","kind":"棚","name":"","note":"","w":98.4375,"x":19973.25,"y":11739.5313},{"h":400.7813,"id":"n5jm","kind":"棚","name":"","note":"","w":112.5,"x":15346.6875,"y":13040.3125},{"h":400.7813,"id":"n5jn","kind":"棚","name":"","note":"","w":105.4688,"x":15353.7188,"y":11739.5313},{"h":400.7813,"id":"n84s","kind":"棚","name":"","note":"","w":126.5625,"x":20859.1875,"y":10424.6875},{"h":196.875,"id":"n84t","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":10628.5938},{"h":203.9063,"id":"n84v","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":10424.6875},{"h":196.875,"id":"n84w","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":10628.5938},{"h":203.9063,"id":"n84x","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":10424.6875},{"h":196.875,"id":"n84y","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":10628.5938},{"h":196.875,"id":"n84z","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":10628.5938},{"h":196.875,"id":"n850","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":10628.5938},{"h":196.875,"id":"n851","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":10628.5938},{"h":196.875,"id":"n853","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":10628.5938},{"h":196.875,"id":"n855","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":10628.5938},{"h":203.9063,"id":"n856","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":10424.6875},{"h":203.9063,"id":"n857","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":10424.6875},{"h":203.9063,"id":"n858","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":10424.6875},{"h":203.9063,"id":"n859","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":10424.6875},{"h":203.9063,"id":"n85a","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":10424.6875},{"h":203.9063,"id":"n85b","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":10424.6875},{"h":400.7813,"id":"n85c","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":10424.6875},{"h":400.7813,"id":"n85d","kind":"棚","name":"","note":"","w":126.5625,"x":20859.1875,"y":9123.9063},{"h":196.875,"id":"n85e","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":9327.8125},{"h":203.9063,"id":"n85f","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":9123.9063},{"h":196.875,"id":"n85g","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":9327.8125},{"h":203.9063,"id":"n85h","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":9123.9063},{"h":196.875,"id":"n85i","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":9327.8125},{"h":196.875,"id":"n85j","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":9327.8125},{"h":196.875,"id":"n85k","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":9327.8125},{"h":196.875,"id":"n85l","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":9327.8125},{"h":196.875,"id":"n85m","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":9327.8125},{"h":196.875,"id":"n85n","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":9327.8125},{"h":203.9063,"id":"n85o","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":9123.9063},{"h":203.9063,"id":"n85p","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":9123.9063},{"h":203.9063,"id":"n85q","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":9123.9063},{"h":203.9063,"id":"n85r","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":9123.9063},{"h":203.9063,"id":"n85s","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":9123.9063},{"h":203.9063,"id":"n85t","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":9123.9063},{"h":400.7813,"id":"n85u","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":9123.9063},{"h":400.7813,"id":"n85v","kind":"棚","name":"","note":"","w":126.5625,"x":20859.1875,"y":7823.125},{"h":196.875,"id":"n85w","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":8027.0313},{"h":203.9063,"id":"n85x","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":7823.125},{"h":196.875,"id":"n85y","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":8027.0313},{"h":203.9063,"id":"n85z","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":7823.125},{"h":196.875,"id":"n860","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":8027.0313},{"h":196.875,"id":"n861","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":8027.0313},{"h":196.875,"id":"n862","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":8027.0313},{"h":196.875,"id":"n863","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":8027.0313},{"h":196.875,"id":"n864","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":8027.0313},{"h":196.875,"id":"n865","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":8027.0313},{"h":203.9063,"id":"n866","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":7823.125},{"h":203.9063,"id":"n867","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":7823.125},{"h":203.9063,"id":"n868","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":7823.125},{"h":203.9063,"id":"n869","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":7823.125},{"h":203.9063,"id":"n86a","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":7823.125},{"h":203.9063,"id":"n86b","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":7823.125},{"h":400.7813,"id":"n86c","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":7823.125},{"h":400.7813,"id":"n86d","kind":"棚","name":"","note":"","w":126.5625,"x":20859.1875,"y":2598.9063},{"h":196.875,"id":"n86e","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":2802.8125},{"h":203.9063,"id":"n86f","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":2598.9063},{"h":196.875,"id":"n86g","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":2802.8125},{"h":203.9063,"id":"n86h","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":2598.9063},{"h":196.875,"id":"n86i","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":2802.8125},{"h":196.875,"id":"n86j","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":2802.8125},{"h":196.875,"id":"n86k","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":2802.8125},{"h":196.875,"id":"n86l","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":2802.8125},{"h":196.875,"id":"n86m","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":2802.8125},{"h":196.875,"id":"n86n","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":2802.8125},{"h":203.9063,"id":"n86o","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":2598.9063},{"h":203.9063,"id":"n86p","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":2598.9063},{"h":203.9063,"id":"n86q","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":2598.9063},{"h":203.9063,"id":"n86r","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":2598.9063},{"h":203.9063,"id":"n86s","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":2598.9063},{"h":203.9063,"id":"n86t","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":2598.9063},{"h":400.7813,"id":"n86u","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":2598.9063},{"h":400.7813,"id":"n86v","kind":"棚","name":"","note":"","w":126.5625,"x":20859.1875,"y":1291.0938},{"h":196.875,"id":"n86w","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":1495},{"h":203.9063,"id":"n86x","kind":"棚","name":"","note":"","w":885.9375,"x":19973.25,"y":1291.0938},{"h":196.875,"id":"n86y","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":1495},{"h":203.9063,"id":"n86z","kind":"棚","name":"","note":"","w":907.0313,"x":19066.2188,"y":1291.0938},{"h":196.875,"id":"n870","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":1495},{"h":196.875,"id":"n871","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":1495},{"h":196.875,"id":"n872","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":1495},{"h":196.875,"id":"n873","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":1495},{"h":196.875,"id":"n874","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":1495},{"h":196.875,"id":"n875","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":1495},{"h":203.9063,"id":"n876","kind":"棚","name":"","note":"","w":900,"x":18166.2187,"y":1291.0938},{"h":203.9063,"id":"n877","kind":"棚","name":"","note":"","w":907.0313,"x":17259.1875,"y":1291.0938},{"h":203.9063,"id":"n878","kind":"棚","name":"","note":"","w":900,"x":16359.1875,"y":1291.0938},{"h":203.9063,"id":"n879","kind":"棚","name":"","note":"","w":900,"x":15459.1875,"y":1291.0938},{"h":203.9063,"id":"n87a","kind":"棚","name":"","note":"","w":907.0313,"x":14552.1563,"y":1291.0938},{"h":203.9063,"id":"n87b","kind":"棚","name":"","note":"","w":900,"x":13652.1562,"y":1291.0938},{"h":400.7813,"id":"n87c","kind":"棚","name":"","note":"","w":112.5,"x":13539.6562,"y":1291.0938},{"h":203.9063,"id":"n87d","kind":"棚","name":"","note":"","w":892.9688,"x":15445.125,"y":18454.375},{"h":196.875,"id":"n87e","kind":"棚","name":"","note":"","w":892.9688,"x":15445.125,"y":18257.5},{"h":203.9063,"id":"n87f","kind":"棚","name":"","note":"","w":900,"x":16338.0937,"y":18454.375},{"h":196.875,"id":"n87g","kind":"棚","name":"","note":"","w":900,"x":16338.0937,"y":18257.5},{"h":400.7813,"id":"n87h","kind":"棚","name":"","note":"","w":112.5,"x":15332.625,"y":18257.5},{"h":400.7813,"id":"n87i","kind":"棚","name":"","note":"","w":112.5,"x":17238.0937,"y":18257.5},{"h":196.875,"id":"n87j","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":4110.625},{"h":203.9063,"id":"n87k","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":3906.7188},{"h":196.875,"id":"n87l","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":4110.625},{"h":196.875,"id":"n87m","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":4110.625},{"h":196.875,"id":"n87n","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":4110.625},{"h":196.875,"id":"n87o","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":4110.625},{"h":203.9063,"id":"n87p","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":3906.7188},{"h":203.9063,"id":"n87q","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":3906.7188},{"h":203.9063,"id":"n87r","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":3906.7188},{"h":203.9063,"id":"n87s","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":3906.7188},{"h":400.7813,"id":"n87t","kind":"棚","name":"","note":"","w":126.5625,"x":19966.2187,"y":3906.7188},{"h":400.7813,"id":"n87v","kind":"棚","name":"","note":"","w":126.5625,"x":15325.5937,"y":3906.7188},{"h":196.875,"id":"n888","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":5411.4063},{"h":203.9063,"id":"n889","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":5207.5},{"h":196.875,"id":"n88a","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":5411.4063},{"h":196.875,"id":"n88b","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":5411.4063},{"h":196.875,"id":"n88c","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":5411.4063},{"h":196.875,"id":"n88d","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":5411.4063},{"h":203.9063,"id":"n88e","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":5207.5},{"h":203.9063,"id":"n88f","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":5207.5},{"h":203.9063,"id":"n88g","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":5207.5},{"h":203.9063,"id":"n88h","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":5207.5},{"h":400.7813,"id":"n88i","kind":"棚","name":"","note":"","w":126.5625,"x":19966.2187,"y":5207.5},{"h":400.7813,"id":"n88j","kind":"棚","name":"","note":"","w":126.5625,"x":15325.5937,"y":5207.5},{"h":196.875,"id":"n88k","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":6719.2188},{"h":203.9063,"id":"n88l","kind":"棚","name":"","note":"","w":907.0313,"x":19059.1875,"y":6515.3125},{"h":196.875,"id":"n88m","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":6719.2188},{"h":196.875,"id":"n88n","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":6719.2188},{"h":196.875,"id":"n88o","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":6719.2188},{"h":196.875,"id":"n88p","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":6719.2188},{"h":203.9063,"id":"n88q","kind":"棚","name":"","note":"","w":900,"x":18159.1875,"y":6515.3125},{"h":203.9063,"id":"n88r","kind":"棚","name":"","note":"","w":907.0313,"x":17252.1563,"y":6515.3125},{"h":203.9063,"id":"n88s","kind":"棚","name":"","note":"","w":900,"x":16352.1562,"y":6515.3125},{"h":203.9063,"id":"n88t","kind":"棚","name":"","note":"","w":900,"x":15452.1562,"y":6515.3125},{"h":400.7813,"id":"n88u","kind":"棚","name":"","note":"","w":126.5625,"x":19966.2187,"y":6515.3125},{"h":400.7813,"id":"n88v","kind":"棚","name":"","note":"","w":126.5625,"x":15325.5937,"y":6515.3125},{"h":253.125,"id":"n88w","kind":"棚","name":"","note":"","w":442.9688,"x":13483.4063,"y":32341.0938},{"h":253.125,"id":"n88x","kind":"棚","name":"","note":"","w":442.9688,"x":13040.4374,"y":32341.0938},{"h":253.125,"id":"n88z","kind":"棚","name":"","note":"","w":442.9688,"x":12597.4688,"y":32341.0938},{"h":253.125,"id":"n890","kind":"棚","name":"","note":"","w":442.9688,"x":12154.4999,"y":32341.0938},{"h":253.125,"id":"n891","kind":"棚","name":"","note":"","w":442.9688,"x":11711.5313,"y":32341.0938},{"h":253.125,"id":"n897","kind":"棚","name":"","note":"","w":442.9688,"x":11268.5624,"y":32341.0938},{"h":253.125,"id":"n898","kind":"棚","name":"","note":"","w":442.9688,"x":10825.5938,"y":32341.0938},{"h":253.125,"id":"n899","kind":"棚","name":"","note":"","w":442.9688,"x":10382.6249,"y":32341.0938},{"h":253.125,"id":"n89a","kind":"棚","name":"","note":"","w":442.9688,"x":9939.6563,"y":32341.0938},{"h":253.125,"id":"n89b","kind":"棚","name":"","note":"","w":442.9688,"x":9496.6874,"y":32341.0938},{"h":253.125,"id":"n89c","kind":"棚","name":"","note":"","w":442.9688,"x":9053.7188,"y":32341.0938},{"h":253.125,"id":"n89d","kind":"棚","name":"","note":"","w":442.9688,"x":8610.7499,"y":32341.0938},{"h":253.125,"id":"n89e","kind":"棚","name":"","note":"","w":442.9688,"x":8167.7813,"y":32341.0938},{"h":253.125,"id":"n89f","kind":"棚","name":"","note":"","w":442.9688,"x":7724.8124,"y":32341.0938},{"h":253.125,"id":"n89g","kind":"棚","name":"","note":"","w":442.9688,"x":7281.8438,"y":32341.0938},{"h":253.125,"id":"n89h","kind":"棚","name":"","note":"","w":442.9688,"x":6838.8749,"y":32341.0938},{"h":253.125,"id":"n89i","kind":"棚","name":"","note":"","w":442.9688,"x":6395.9063,"y":32341.0938},{"h":253.125,"id":"n89j","kind":"棚","name":"","note":"","w":442.9688,"x":5952.9374,"y":32341.0938},{"h":253.125,"id":"n89k","kind":"棚","name":"","note":"","w":442.9688,"x":5509.9688,"y":32341.0938},{"h":253.125,"id":"n89l","kind":"棚","name":"","note":"","w":442.9688,"x":5067,"y":32341.0938},{"h":253.125,"id":"n89m","kind":"棚","name":"","note":"","w":780.4688,"x":4286.5313,"y":32341.0938},{"h":253.125,"id":"n89p","kind":"棚","name":"","note":"","w":794.5313,"x":2683.4063,"y":32341.0938},{"h":253.125,"id":"n89q","kind":"棚","name":"","note":"","w":808.5938,"x":3477.9375,"y":32341.0938},{"h":302.3438,"id":"n89r","kind":"棚","name":"","note":"","w":900,"x":14981.0625,"y":88.75},{"h":302.3438,"id":"n89s","kind":"棚","name":"","note":"","w":907.0313,"x":15881.0625,"y":88.75},{"h":302.3438,"id":"n89t","kind":"棚","name":"","note":"","w":900,"x":16788.0937,"y":88.75},{"h":302.3438,"id":"n89u","kind":"棚","name":"","note":"","w":900,"x":17688.0937,"y":88.75},{"h":302.3438,"id":"n89v","kind":"棚","name":"","note":"","w":907.0313,"x":18588.0938,"y":88.75},{"h":302.3438,"id":"n89w","kind":"棚","name":"","note":"","w":907.0313,"x":19495.125,"y":88.75},{"h":302.3438,"id":"n89x","kind":"棚","name":"","note":"","w":900,"x":20402.1562,"y":88.75},{"h":302.3438,"id":"n89y","kind":"棚","name":"","note":"","w":900,"x":21302.1562,"y":88.75},{"h":900,"id":"n89z","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":426.25},{"h":900,"id":"n8a0","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":1326.25},{"h":914.0625,"id":"n8a1","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":2226.25},{"h":900,"id":"n8a2","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":3140.3125},{"h":379.6875,"id":"n8a4","kind":"棚","name":"","note":"","w":914.0625,"x":21168.5625,"y":4328.5938},{"h":1012.5,"id":"n8a5","kind":"棚","name":"","note":"","w":112.5,"x":21056.0625,"y":4708.2813},{"h":77.3438,"id":"n8a6","kind":"棚","name":"","note":"","w":829.6875,"x":21168.5625,"y":5720.7813},{"h":907.0313,"id":"n8a7","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":5720.7813},{"h":900,"id":"n8a8","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":6627.8125},{"h":907.0313,"id":"n8a9","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":7527.8125},{"h":900,"id":"n8ac","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":8434.8438},{"h":907.0313,"id":"n8ad","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":9334.8438},{"h":900,"id":"n8ae","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":10241.875},{"h":900,"id":"n8af","kind":"棚","name":"","note":"","w":302.3438,"x":21998.25,"y":11141.875},{"h":112.5,"id":"n8ag","kind":"棚","name":"","note":"","w":1012.5,"x":21168.5625,"y":12196.5625},{"h":1012.5,"id":"n8ah","kind":"棚","name":"","note":"","w":112.5,"x":21056.0625,"y":12309.0625},{"h":302.3438,"id":"n8ak","kind":"棚","name":"","note":"","w":935.1563,"x":17863.8749,"y":19980.1563},{"h":977.3438,"id":"n8al","kind":"棚","name":"","note":"","w":77.3438,"x":18714.6563,"y":18784.8438},{"h":232.0313,"id":"n8am","kind":"棚","name":"","note":"","w":907.0313,"x":19811.5313,"y":18391.0938},{"h":232.0313,"id":"n8ao","kind":"棚","name":"","note":"","w":900,"x":18911.5312,"y":18391.0938},{"h":6352.7344,"id":"n8as_s1_kyg","kind":"エスカレーター","name":"","note":"","w":1209.375,"x":9714.6562,"y":7295.7813,"flow":"下階へ","arrowDir":"dl"},{"h":6352.7344,"id":"n8as_s2_dty","kind":"エスカレーター","name":"","note":"","w":1209.375,"x":9714.6562,"y":13648.5156,"flow":"上階へ","arrowDir":"ur"},{"h":6352.7344,"id":"n8as_s3_5v8","kind":"エスカレーター","name":"","note":"","w":1209.375,"x":8505.2812,"y":7295.7813,"flow":"上から到着","arrowDir":"ul"},{"h":6352.7344,"id":"n8as_s4_idp","kind":"エスカレーター","name":"","note":"","w":1209.375,"x":8505.2812,"y":13648.5156,"flow":"下から到着","arrowDir":"dr"},{"h":1792.9688,"id":"n8aw","kind":"レジ・カウンター","name":"","note":"","w":604.6875,"x":14320.125,"y":27313.75},{"h":1195.3125,"id":"n8ax","kind":"レジ・カウンター","name":"","note":"","w":590.625,"x":14334.1875,"y":25105.9375},{"h":1209.375,"id":"n8ay","kind":"レジ・カウンター","name":"","note":"","w":590.625,"x":14334.1875,"y":23896.5625},{"h":611.7188,"id":"n8az","kind":"レジ・カウンター","name":"","note":"","w":1209.375,"x":15184.9687,"y":23425.4688},{"h":604.6875,"id":"n8b1","kind":"レジ・カウンター","name":"","note":"","w":1202.3438,"x":15944.3438,"y":21034.8438},{"h":604.6875,"id":"n8b2","kind":"レジ・カウンター","name":"","note":"","w":1209.375,"x":14734.9687,"y":21034.8438},{"h":604.6875,"id":"n8b3","kind":"レジ・カウンター","name":"","note":"","w":1209.375,"x":13525.5937,"y":21034.8438},{"h":1835.1563,"id":"n8b4","kind":"レジ・カウンター","name":"","note":"","w":611.7188,"x":14320.125,"y":30484.8438},{"h":1800,"id":"n1ksb","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":30470.7813},{"h":1807.0313,"id":"n1ksc","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":28663.75},{"h":2721.0938,"id":"n1ksd","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":23488.75},{"h":2707.0313,"id":"n1ksh","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":20781.7188},{"h":2714.0625,"id":"n1ksi","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":16309.8438},{"h":2714.0625,"id":"n1ksk","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":13595.7813},{"h":2714.0625,"id":"n1ksl","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":8793.4375},{"h":2714.0625,"id":"n1ksn","kind":"買い取りカウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":6079.375},{"h":1807.0313,"id":"n1kso","kind":"作業カウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":3062.9688},{"h":1814.0625,"id":"n1ksp","kind":"作業カウンター","name":"","note":"","w":611.7188,"x":2184.1875,"y":1248.9063},{"h":1800,"id":"n1ksq","kind":"作業カウンター","name":"","note":"","w":611.7188,"x":21168.5625,"y":13391.875},{"h":907.0313,"id":"n1ksr","kind":"作業カウンター","name":"","note":"","w":450,"x":21182.625,"y":16795},{"h":689.0625,"id":"n1kss","kind":"作業カウンター","name":"","note":"","w":450,"x":21182.625,"y":17702.0313},{"h":1624.2188,"id":"n1ksu","kind":"エレベーター","name":"","note":"","w":1954.6875,"x":18784.9687,"y":22145.7813},{"h":1624.2188,"id":"n1ksv","kind":"エレベーター","name":"","note":"","w":1954.6875,"x":18784.9687,"y":24452.0313},{"h":6553.125,"id":"n1kt0_s1_9pe","kind":"階段","name":"","note":"","w":1655.8594,"x":20440.8281,"y":27341.875,"flow":"上下共用","arrowDir":"ur"},{"h":6553.125,"id":"n1kt0_s2_m6n","kind":"階段","name":"","note":"","w":1655.8594,"x":18784.9687,"y":27341.875,"flow":"上下共用","arrowDir":"dr"},{"h":5287.5,"id":"n1kci","kind":"その他","name":"","note":"","w":28.125,"x":16963.875,"y":23404.375},{"h":28.125,"id":"n1kcj","kind":"その他","name":"","note":"","w":1792.9688,"x":16991.9999,"y":28691.875},{"h":5828.9063,"id":"n1kck","kind":"その他","name":"","note":"","w":21.0938,"x":18763.875,"y":28720},{"h":28.125,"id":"n1kcm","kind":"その他","name":"","note":"","w":604.6875,"x":17146.6875,"y":21611.4063},{"h":1357.0313,"id":"n1kcn","kind":"その他","name":"","note":"","w":28.125,"x":17751.375,"y":20282.5},{"h":28.125,"id":"n1kco","kind":"その他","name":"","note":"","w":1047.6563,"x":17779.4999,"y":20282.5},{"h":28.125,"id":"n1kcp","kind":"その他","name":"","note":"","w":569.5313,"x":16394.3438,"y":23404.375},{"id":"nio3","kind":"その他","name":"","note":"","x":18799.0312,"y":18623.125,"w":28.125,"h":1659.375},{"id":"nio4","kind":"その他","name":"","note":"","x":18827.1563,"y":18623.125,"w":3480.4688,"h":28.125},{"id":"nioa","kind":"その他","name":"","note":"","x":18799.0312,"y":20310.625,"w":28.125,"h":1835.1563},{"id":"niob","kind":"その他","name":"","note":"","x":18799.0312,"y":23770,"w":28.125,"h":682.0313},{"id":"nioc","kind":"その他","name":"","note":"","x":18784.9687,"y":26076.25,"w":28.125,"h":1265.625},{"id":"niod","kind":"その他","name":"","note":"","x":18827.1563,"y":27341.875,"w":161.7188,"h":28.125},{"id":"nioe","kind":"その他","name":"","note":"","x":18799.0312,"y":27341.875,"w":28.125,"h":28.125},{"id":"niok","kind":"その他","name":"","note":"","x":18784.9688,"y":27313.75,"w":3311.7188,"h":28.125},{"id":"niol","kind":"棚","name":"","note":"","x":14292,"y":31870,"w":28.125,"h":450},{"id":"niom","kind":"棚","name":"","note":"","x":14292,"y":27313.75,"w":28.125,"h":1792.9688,"heightMode":"counter"}]};
   if (!loadShared() && typeof INITIAL_EMBEDDED_DATA !== "undefined") {
     applyRawData(INITIAL_EMBEDDED_DATA);
@@ -4059,6 +4538,15 @@
   fitView();
   if (urlParams.get("demo") === "1") {
     toggleDemoLayout(true);
+  }
+  const pHere = urlParams.get("here");
+  if (pHere) {
+    const hereItem = state.items.find(i => i.id === pHere || i.shelfCode === pHere);
+    if (hereItem) setUserLocationByItem(hereItem);
+  }
+  const pTab = urlParams.get("tab");
+  if (pTab === "news" || pTab === "buy" || pTab === "store") {
+    switchPortalTab(pTab);
   }
   const pSpot = urlParams.get("spot");
   const pQuery = urlParams.get("q");
