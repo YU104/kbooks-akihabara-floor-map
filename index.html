@@ -2088,9 +2088,9 @@
       stairList[1].arrowDir = "ur";
     }
 
-    // 買い取りカウンター・レジへ自動通し番号を付与（表示名未設定でも「1番買取カウンター」等で検索可能）
+    // 買い取りカウンター（1〜6番＋7番2箇所）・レジへ自動通し番号を付与
     const buyList = clean.filter(it => it.kind === "買い取りカウンター").sort((a, b) => (a.y - b.y) || (a.x - b.x));
-    buyList.forEach((it, idx) => { it.autoNo = idx + 1; });
+    buyList.forEach((it, idx) => { it.autoNo = Math.min(7, idx + 1); });
     const payList = clean.filter(it => it.kind === "レジ・カウンター").sort((a, b) => (a.x - b.x) || (a.y - b.y));
     payList.forEach((it, idx) => { it.autoNo = idx + 1; });
 
@@ -3656,9 +3656,15 @@
               ]);
             } else if ((kind === "買い取りカウンター" || kind === "レジ・カウンター") && list.length > 1) {
               const sortedCounters = list.slice().sort((a, b) => (a.autoNo || 999) - (b.autoNo || 999));
+              const groupedC = new Map();
+              for (const c of sortedCounters) {
+                const nm = getFacilityDisplayName(c, false);
+                if (!groupedC.has(nm)) groupedC.set(nm, []);
+                groupedC.get(nm).push(c);
+              }
               openSheet(label, [
                 { label: t.allShow, count: fmtUnit(sortedCounters.length, "spot"), onSelect: () => highlightAndAnnounce(sortedCounters, label, kind) },
-                ...sortedCounters.map(c => ({ label: getFacilityDisplayName(c, false), count: fmtUnit(1, "spot"), onSelect: () => highlightAndAnnounce([c], getFacilityDisplayName(c, false)) }))
+                ...Array.from(groupedC.entries()).map(([nm, arr]) => ({ label: nm, count: fmtUnit(arr.length, "spot"), onSelect: () => highlightAndAnnounce(arr, nm) }))
               ]);
             } else if (list.length > 0) {
               highlightAndAnnounce(list, label, kind);
@@ -4445,7 +4451,7 @@
         <div class="pv-card">
           <h3>📦 ${isEn ? "Buyback Counter Guide" : (isZh ? "回收柜台指南" : "店頭買取のご案内・受付ルール")}</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="spot-btn primary" id="buyJumpMapBtn">📍 ${isEn ? "Locate Buyback Counters (1–8)" : (isZh ? "在地图上查看 1–8号回收柜台" : "1〜8番 買取カウンターをマップで見る")}</button>
+            <button type="button" class="spot-btn primary" id="buyJumpMapBtn">📍 ${isEn ? "Locate Buyback Counters (1–7)" : (isZh ? "在地图上查看 1–7号回收柜台" : "1〜7番 買取カウンターをマップで見る")}</button>
             <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 ${isEn ? "Official Honkan Page" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
             <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">🔗 ${isEn ? "Official MEN'S Page" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
           </div>
