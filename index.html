@@ -1058,6 +1058,12 @@
   }
   .rule-item.warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
   .float-btn.here-active { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+  .float-btn.here-set { border: 2px solid #2563EB; color: #2563EB; }
+  @media (max-width: 640px) {
+    .spot-card { padding: 8px 10px; gap: 4px; }
+    .spot-tip { padding: 4px 7px; font-size: 10px; line-height: 1.35; }
+    .spot-btn { padding: 4px 8px; font-size: 11px; }
+  }
   .here-banner {
     position: absolute;
     left: 50%;
@@ -1304,9 +1310,9 @@
       startFromLbl: "出発:", startEsc: "エスカレーター", startEv: "EV", startStairs: "階段", startHere: "🔵 現在地",
       ptabMap: "🗺 マップ", ptabNews: "📢 入荷・X", ptabBuy: "📦 買取", ptabStore: "ℹ 店舗・決済",
       herePickMsg: "📍 今いる近くの棚・柱・設備をタップして現在地をセット",
-      hereSetStatus: lbl => `🔵 現在地を「${lbl}」に設定しました（ルート案内はここから開始します）`,
-      compassOn: "🧭 コンパス向き表示 ON（現在地から向いている方向を表示）",
-      compassOff: "🧭 コンパス向き表示 OFF",
+      hereSetStatus: lbl => `現在地を「${lbl}」に設定しました（ルート案内はここから開始）`,
+      compassOn: "コンパス向き表示 ON（現在地から向いている方向を表示）",
+      compassOff: "コンパス向き表示 OFF",
       locateOnMap: "📍 マップで場所を見る", openX: "𝕏 最新ポストを見る",
       distFmt: (m, s) => `約${m}m（徒歩${s}秒）`,
       wishTitle: "⭐ 行きたいリスト", wishEmpty: "気になる売場や設備を選んで「☆ 行きたい」を押すと、ここに巡回メモとして保存されます。",
@@ -1358,9 +1364,9 @@
       startFromLbl: "From:", startEsc: "Escalator", startEv: "EV", startStairs: "Stairs", startHere: "🔵 Here",
       ptabMap: "🗺 Map", ptabNews: "📢 News/X", ptabBuy: "📦 Buyback", ptabStore: "ℹ Store Info",
       herePickMsg: "📍 Tap a nearby shelf, pillar, or counter to set your location",
-      hereSetStatus: lbl => `🔵 Current location set to "${lbl}" (Routes start from here)`,
-      compassOn: "🧭 Compass direction ON",
-      compassOff: "🧭 Compass direction OFF",
+      hereSetStatus: lbl => `Current location set to "${lbl}" (Routes start from here)`,
+      compassOn: "Compass direction ON",
+      compassOff: "Compass direction OFF",
       locateOnMap: "📍 Locate on Map", openX: "𝕏 View on X",
       distFmt: (m, s) => `~${m}m (${s}s walk)`,
       wishTitle: "⭐ Saved Checklist", wishEmpty: "Tap '☆ Save' on any spot or title to build your store checklist.",
@@ -1412,9 +1418,9 @@
       startFromLbl: "起点:", startEsc: "扶梯", startEv: "电梯", startStairs: "楼梯", startHere: "🔵 当前位置",
       ptabMap: "🗺 地图", ptabNews: "📢 上新/X", ptabBuy: "📦 回收", ptabStore: "ℹ 店铺/支付",
       herePickMsg: "📍 请点击附近的货架、柱子或柜台来设置当前位置",
-      hereSetStatus: lbl => `🔵 已将当前位置设为「${lbl}」（路线将从此出发）`,
-      compassOn: "🧭 指南针朝向显示 已开启",
-      compassOff: "🧭 指南针朝向显示 已关闭",
+      hereSetStatus: lbl => `已将当前位置设为「${lbl}」（路线将从此出发）`,
+      compassOn: "指南针朝向显示 已开启",
+      compassOff: "指南针朝向显示 已关闭",
       locateOnMap: "📍 在地图上查看", openX: "𝕏 查看官方X",
       distFmt: (m, s) => `约${m}米（步行${s}秒）`,
       wishTitle: "⭐ 心愿清单", wishEmpty: "点击任意区域卡片上的「☆ 收藏」，即可保存为店内巡游清单。",
@@ -1477,9 +1483,9 @@
     { id: "char1", dept: "キャラ1（ゲーム・人気作品）", deptEn: "Character 1 (Games/Popular)", deptZh: "角色1（热门游戏/动漫）", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ" },
     { id: "char2", dept: "キャラ2（アニメ・ゲーム）", deptEn: "Character 2 (Anime/Games)", deptZh: "角色2（动漫/游戏）", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン" },
     { id: "jump", dept: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!" },
-    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", deptEn: "Live (Love Live! / =LOVE)", deptZh: "Live作品（Love Live!）", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系" },
-    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", deptEn: "Live (ProSeka / Vocaloid)", deptZh: "Live（世界计划/初音未来）", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ" },
-    { id: "live2", dept: "ライブ作品2", deptEn: "Live Series 2", deptZh: "Live作品2", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!" },
+    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", shortJa: "ライブ(ラブライブ等)", deptEn: "Live (Love Live!)", deptZh: "Live(Love Live!)", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系" },
+    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", shortJa: "ライブ(ボカロ等)", deptEn: "Live (ProSeka/Vocaloid)", deptZh: "Live(世界计划/初音)", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ" },
+    { id: "live2", dept: "ライブ作品2", shortJa: "ライブ作品2", deptEn: "Live Series 2", deptZh: "Live作品2", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!" },
     { id: "mens", dept: "秋葉原 MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー" }
   ];
 
@@ -4282,7 +4288,7 @@
     state.startFrom = "here";
     state.pickingHere = false;
     if (hereBanner) hereBanner.classList.remove("show");
-    if (setHereBtn) setHereBtn.classList.add("here-active");
+    if (setHereBtn) { setHereBtn.classList.remove("here-active"); setHereBtn.classList.add("here-set"); }
     statusMsg.innerHTML = `<span>🔵</span><span>${escHtml(tr().hereSetStatus(lbl))}</span>`;
     renderSpotCard();
     renderMap();
@@ -4295,7 +4301,8 @@
         document.getElementById("hereBannerText").textContent = tr().herePickMsg;
         hereBanner.classList.toggle("show", state.pickingHere);
       }
-      setHereBtn.classList.toggle("here-active", state.pickingHere || Boolean(state.userPos));
+      setHereBtn.classList.toggle("here-active", state.pickingHere);
+      setHereBtn.classList.toggle("here-set", !state.pickingHere && Boolean(state.userPos));
     };
   }
   const cancelHereBtn = document.getElementById("cancelHereBtn");
@@ -4384,7 +4391,7 @@
       const filteredFeed = state.newsDeptFilter === "all" ? feed : feed.filter(a => a.deptId === state.newsDeptFilter);
       const deptChips = [
         ["all", isEn ? "All Depts" : (isZh ? "全部部门" : "すべて")],
-        ...KBOOKS_X_DEPTS.map(d => [d.id, isEn ? d.deptEn : (isZh ? d.deptZh : d.dept.split("（")[0])])
+        ...KBOOKS_X_DEPTS.map(d => [d.id, isEn ? d.deptEn : (isZh ? d.deptZh : (d.shortJa || d.dept.split("（")[0]))])
       ];
       vNews.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
