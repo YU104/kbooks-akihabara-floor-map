@@ -1970,6 +1970,8 @@
     document.getElementById("toolSelect").classList.toggle("tool-active", !state.customerPreview && state.tool === "select");
     document.getElementById("toolStamp").classList.toggle("tool-stamp-active", !state.customerPreview && state.tool === "stamp");
     document.getElementById("toolMarquee").classList.toggle("tool-active", !state.customerPreview && state.tool === "marquee");
+    const tc = document.getElementById("toolCrop");
+    if (tc) tc.classList.toggle("tool-active", !state.customerPreview && state.tool === "crop");
     document.getElementById("toolPan").classList.toggle("tool-active", !state.customerPreview && state.tool === "pan");
 
     const undoBtn = document.getElementById("undoBtn");
@@ -2608,7 +2610,9 @@
           }
           saveShared();
           renderAll();
-          showToast(`${targets.length}箇所に1番〜${targets.length}番を設定しました`);
+          showToast(item.kind === "買い取りカウンター"
+            ? `${targets.length}箇所に1〜6番＋7番×2箇所を設定しました`
+            : `${targets.length}箇所に1番〜${targets.length}番を設定しました`);
         };
       }
       return;
@@ -4271,6 +4275,7 @@
     if (k === "v") setTool("select");
     else if (k === "b") setTool("stamp");
     else if (k === "m") setTool("marquee");
+    else if (k === "c") setTool("crop");
     else if (k === "h") setTool("pan");
     else if (e.key === "Escape") {
       state.selectedIds.clear();
