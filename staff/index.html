@@ -1188,6 +1188,7 @@
 
   let state = {
     title: "秋葉原ラジオ会館 K-BOOKS 店内マップ",
+    notice: "",
     works: [],
     items: [],
     selectedIds: new Set(),
@@ -1306,6 +1307,7 @@
   function loadDataObject(data) {
     if (!data || !Array.isArray(data.items)) return false;
     if (data.title) state.title = data.title;
+    state.notice = String(data.notice || "").trim();
 
     const filtered = data.items.filter(it => it && it.kind !== "壁");
     const oriented = normalizeOrientationToPortrait(filtered, data.canvas);
@@ -1399,6 +1401,7 @@
       app: "kbooks-storemapper",
       version: 2,
       title: state.title,
+      notice: state.notice || "",
       updatedAt: new Date().toISOString(),
       unit: "mm",
       canvas: { width: CANVAS_W, height: CANVAS_H },
@@ -2037,6 +2040,14 @@
         <button id="toggleAddWorkBtn" class="btn btn-primary" style="flex:1;">${state.addFormOpen ? "▲ 閉じる" : "＋ 作品を追加"}</button>
         <button id="openCatalogModalBtn" class="btn" style="background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;font-weight:700;" title="K-BOOKS秋葉原本館・MEN'S館の公式タイトルからまとめて登録">📋 公式一括</button>
       </div>
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:7px 8px;">
+        <div style="font-size:10.5px;font-weight:800;color:#92400E;margin-bottom:4px;">📢 お客様画面のお知らせバナー（任意）</div>
+        <div style="display:flex;gap:4px;">
+          <input id="storeNoticeInput" type="text" value="${escHtml(state.notice || "")}" placeholder="例: ✨ ホロライブ・ブルアカ買取強化中！" style="font-size:11.5px;padding:4px 7px;" />
+          <button id="saveNoticeBtn" type="button" class="btn btn-sm" style="flex-shrink:0;background:#F59E0B;color:#FFFFFF;border-color:#D97706;">反映</button>
+        </div>
+      </div>
+      ${state.works.length === 0 ? `<button id="loadDemoLayoutBtn" type="button" class="btn btn-block" style="background:#FFF7ED;border-color:#FDBA74;color:#C2410C;font-weight:800;">🎬 プレゼン用デモ配置（16作品）を一括投入</button>` : ""}
 
       <div id="addWorkForm" class="add-work-form ${state.addFormOpen ? "open" : ""}">
         <div class="field" style="position:relative;">
@@ -2098,6 +2109,56 @@
     };
     const openCatBtn = document.getElementById("openCatalogModalBtn");
     if (openCatBtn) openCatBtn.onclick = openCatalogBulkModal;
+    const saveNoticeBtn = document.getElementById("saveNoticeBtn");
+    if (saveNoticeBtn) {
+      saveNoticeBtn.onclick = () => {
+        state.notice = (document.getElementById("storeNoticeInput")?.value || "").trim();
+        saveShared();
+        showToast(state.notice ? "お客様画面のお知らせバナーを更新しました" : "お知らせバナーを非表示にしました");
+      };
+    }
+    const loadDemoBtn = document.getElementById("loadDemoLayoutBtn");
+    if (loadDemoBtn) {
+      loadDemoBtn.onclick = () => {
+        pushUndo();
+        const demoDefs = [
+          { ja: "ホロライブ", genre: "VTuber", note: "アクスタ・缶バッジ・ぬいぐるみ豊富！", colorIdx: 0 },
+          { ja: "ブルーアーカイブ", genre: "ゲーム", note: "新着グッズ・公式アクスタコーナー", colorIdx: 1 },
+          { ja: "にじさんじ", genre: "VTuber", note: "チェキ・アクスタ・限定グッズ多数", colorIdx: 3 },
+          { ja: "原神", genre: "ゲーム", note: "公式輸入グッズ・缶バッジコーナー", colorIdx: 4 },
+          { ja: "崩壊スターレイル", genre: "ゲーム", note: "人気キャラグッズ展開中", colorIdx: 5 },
+          { ja: "ゼンレスゾーンゼロ", genre: "ゲーム", note: "最新タイトル特設コーナー", colorIdx: 7 },
+          { ja: "東方Project", genre: "同人・ゲーム", note: "ぬいぐるみ・アクスタ・同人グッズ", colorIdx: 8 },
+          { ja: "ウマ娘 プリティーダービー", genre: "ゲーム", note: "フィギュア・応援タオル・缶バッジ", colorIdx: 6 },
+          { ja: "ちいかわ", genre: "キャラクター", note: "マスコット・ぬいぐるみコーナー", colorIdx: 2 },
+          { ja: "推しの子", genre: "アニメ", note: "最新アニメグッズ・缶バッジ", colorIdx: 10 },
+          { ja: "葬送のフリーレン", genre: "アニメ", note: "アクスタ・イラストグッズ", colorIdx: 9 },
+          { ja: "鬼滅の刃", genre: "アニメ", note: "定番人気タイトルコーナー", colorIdx: 0 },
+          { ja: "名探偵コナン", genre: "アニメ", note: "劇場版グッズ・缶バッジ多数", colorIdx: 1 },
+          { ja: "Fate/Grand Order", genre: "ゲーム", note: "TYPE-MOON・Fateシリーズ総合", colorIdx: 3 },
+          { ja: "ゆずソフト作品", genre: "MEN'S館", note: "タペストリー・抱き枕カバー・特典", colorIdx: 4 },
+          { ja: "しぐれうい先生", genre: "MEN'S館", note: "イラストレーターグッズ・画集", colorIdx: 2 }
+        ];
+        const created = demoDefs.map(d => {
+          const hit = lookupOfficialTitle(d.ja);
+          return { id: genWorkId(), name: d.ja, nameEn: hit ? hit.en : "", nameZh: hit ? hit.zh : "", genre: d.genre, colorIdx: d.colorIdx, note: d.note };
+        });
+        state.works = created.map(({ note, ...w }) => w);
+        const shelves = state.items.filter(it => it.kind === "棚").sort((a, b) => (Math.floor(a.x / 3500) - Math.floor(b.x / 3500)) || (a.y - b.y));
+        const chunk = Math.max(1, Math.ceil(shelves.length / created.length));
+        shelves.forEach((it, idx) => {
+          const ci = Math.min(created.length - 1, Math.floor(idx / chunk));
+          const w = created[ci];
+          it.workId = w.id; it.work = w.name; it.workEn = w.nameEn; it.workZh = w.nameZh;
+          it.colorIdx = w.colorIdx; it.category = w.genre; it.publicNote = w.note;
+          it.shelfCode = `${String.fromCharCode(65 + ci)}-${String((idx % chunk) + 1).padStart(2, "0")}`;
+        });
+        state.notice = "✨ 秋葉原本館・MEN'S館 注目タイトル展開中！";
+        saveShared();
+        renderAll();
+        showToast("プレゼン用デモ配置（16作品・多言語済）を一括投入しました（Ctrl+Zで復元可）");
+      };
+    }
 
     leftSidebarBody.querySelectorAll("[data-new-cidx]").forEach(btn => {
       btn.onclick = () => {
@@ -3730,6 +3791,7 @@
       app: "kbooks-storemapper",
       version: 2,
       title: state.title,
+      notice: state.notice || "",
       exportedAt: new Date().toISOString(),
       unit: "mm",
       canvas: { width: CANVAS_W, height: CANVAS_H },
@@ -3926,12 +3988,13 @@
           : ranking.map(({ w, cnt }) => {
               const c = getWorkColor(w.colorIdx);
               const wPct = Math.round((cnt / maxCnt) * 100);
+              const sharePct = total ? ((cnt / total) * 100).toFixed(1) : "0.0";
               return `
                 <div class="stat-bar-row" data-stat-wid="${escHtml(w.id)}" style="cursor:pointer;">
                   <span style="width:12px;height:12px;border-radius:3px;background:${c.fill};border:1.5px solid ${c.stroke};flex-shrink:0;"></span>
-                  <span style="width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;">${escHtml(w.name)}</span>
+                  <span style="width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;">${escHtml(w.name)}</span>
                   <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${wPct}%;background:${c.stroke};"></div></div>
-                  <span style="width:46px;text-align:right;font-weight:800;color:#334155;">${cnt}棚</span>
+                  <span style="width:82px;text-align:right;font-weight:800;color:#334155;">${cnt}棚 (${sharePct}%)</span>
                 </div>
               `;
             }).join("")}
