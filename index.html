@@ -1474,6 +1474,7 @@
     renderSpotCard();
     renderMap();
     if (typeof setDrawerOpen === "function") setDrawerOpen(false);
+    setTimeout(() => { if (typeof setDrawerOpen === "function") setDrawerOpen(false); }, 0);
   }
 
   // K-BOOKS公式（k-books.co.jp/shop/title_list.php）秋葉原本館・秋葉原MEN'S館 取り扱いタイトル
@@ -2750,17 +2751,24 @@
       ctx.fillStyle = "#0F766E"; ctx.fillText("START", sp[0], sp[1] - Math.max(9, 360 * fit));
       for (const rp of rPts3d) {
         if (!rp.stopNo) continue;
-        const p3 = project(rp.x, rp.y, 1950);
-        const rad = Math.max(9, 360 * fit);
+        const p3 = project(rp.x, rp.y, 2100);
+        const rad = Math.max(12, 460 * fit);
         ctx.beginPath(); ctx.arc(p3[0], p3[1], rad, 0, Math.PI * 2);
         ctx.fillStyle = "#EA580C"; ctx.fill();
-        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, 70 * fit); ctx.stroke();
-        ctx.font = `900 ${Math.max(10, Math.round(rad * 1.15))}px system-ui, sans-serif`;
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2.5, 85 * fit); ctx.stroke();
+        ctx.font = `900 ${Math.max(12, Math.round(rad * 1.15))}px system-ui, sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#FFFFFF"; ctx.fillText(String(rp.stopNo), p3[0], p3[1]);
+        if (rp.label) {
+          const shortLbl = rp.label.length > 10 ? rp.label.slice(0, 9) + "…" : rp.label;
+          ctx.font = `900 ${Math.max(10, Math.round(280 * fit))}px system-ui, sans-serif`;
+          ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF";
+          ctx.strokeText(shortLbl, p3[0], p3[1] - rad - 8);
+          ctx.fillStyle = "#9A3412"; ctx.fillText(shortLbl, p3[0], p3[1] - rad - 8);
+        }
       }
     }
-    if (hasHi) {
+    if (hasHi && !(state.tourStops && state.tourStops.length >= 2)) {
       for (let idx = 0; idx < sorted.length; idx++) {
         const it = sorted[idx].it;
         if (!state.highlightIds.has(it.id)) continue;
@@ -2989,7 +2997,7 @@
         }
       }
 
-      if (isHi) {
+      if (isHi && !(state.tourStops && state.tourStops.length >= 2)) {
         markerLayer += renderPinSvg(it.cx, it.cy, pinR);
       }
     }
@@ -3022,8 +3030,8 @@
       routeLayer += `<text x="${rPts2d[0].x}" y="${rPts2d[0].y - pinR * 0.85}" font-size="${Math.round(pinR * 0.82)}" font-weight="900" text-anchor="middle" fill="#0F766E" stroke="#FFFFFF" stroke-width="${Math.round(pinR * 0.24)}" paint-order="stroke" pointer-events="none">START</text>`;
       for (const rp of rPts2d) {
         if (!rp.stopNo) continue;
-        routeLayer += `<circle cx="${rp.x}" cy="${rp.y - pinR * 1.1}" r="${pinR * 0.78}" fill="#EA580C" stroke="#FFFFFF" stroke-width="${sw * 1.4}" pointer-events="none"/>`;
-        routeLayer += `<text x="${rp.x}" y="${rp.y - pinR * 0.82}" font-size="${Math.round(pinR * 0.95)}" font-weight="900" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${rp.stopNo}</text>`;
+        routeLayer += `<circle cx="${rp.x}" cy="${rp.y - pinR * 0.9}" r="${pinR * 0.95}" fill="#EA580C" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
+        routeLayer += `<text x="${rp.x}" y="${rp.y - pinR * 0.55}" font-size="${Math.round(pinR * 1.15)}" font-weight="900" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${rp.stopNo}</text>`;
       }
     }
 
@@ -3172,6 +3180,7 @@
     renderSpotCard();
     renderMap();
     if (typeof setDrawerOpen === "function") setDrawerOpen(false);
+    setTimeout(() => { if (typeof setDrawerOpen === "function") setDrawerOpen(false); }, 0);
   }
 
   function resetToTop() {
@@ -3421,9 +3430,10 @@
                 ...list.map(e => ({ label: e.flow ? trFlow(e.flow) : label, count: `1${t.unitLane}`, onSelect: () => highlightAndAnnounce([e], `${label} (${e.flow ? trFlow(e.flow) : ""})`) }))
               ]);
             } else if ((kind === "買い取りカウンター" || kind === "レジ・カウンター") && list.length > 1) {
+              const sortedCounters = list.slice().sort((a, b) => (a.autoNo || 999) - (b.autoNo || 999));
               openSheet(label, [
-                { label: t.allShow, count: `${list.length}${t.unitSpot}`, onSelect: () => highlightAndAnnounce(list, label, kind) },
-                ...list.map(c => ({ label: getFacilityDisplayName(c, false), count: `1${t.unitSpot}`, onSelect: () => highlightAndAnnounce([c], getFacilityDisplayName(c, false)) }))
+                { label: t.allShow, count: fmtUnit(sortedCounters.length, "spot"), onSelect: () => highlightAndAnnounce(sortedCounters, label, kind) },
+                ...sortedCounters.map(c => ({ label: getFacilityDisplayName(c, false), count: fmtUnit(1, "spot"), onSelect: () => highlightAndAnnounce([c], getFacilityDisplayName(c, false)) }))
               ]);
             } else if (list.length > 0) {
               highlightAndAnnounce(list, label, kind);
