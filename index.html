@@ -399,7 +399,7 @@
     }
     #closeDrawerBtn { display: none; }
     .map-legend { left: 378px; }
-    .spot-card { left: 378px !important; }
+    .spot-card { left: auto !important; right: 64px; bottom: 16px; }
   }
   .drawer-head {
     display: flex;
@@ -1179,20 +1179,24 @@
   .here-banner {
     position: absolute;
     left: 50%;
-    top: 52px;
+    top: 98px;
     transform: translateX(-50%);
-    background: rgba(37, 99, 235, 0.94);
+    max-width: calc(100% - 24px);
+    background: #1D4ED8;
     color: #FFFFFF;
+    border: 2px solid var(--ink);
     font-size: 11.5px;
     font-weight: 800;
     padding: 5px 12px;
-    border-radius: 999px;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
     z-index: 22;
     display: none;
     align-items: center;
+    justify-content: center;
+    text-align: center;
     gap: 8px;
-    white-space: nowrap;
+    white-space: normal;
   }
   .here-banner.show { display: inline-flex; }
   @keyframes herePulse { 0% { opacity: 0.85; r: 220; } 100% { opacity: 0; r: 680; } }
@@ -1615,24 +1619,38 @@
     vb: { x: 0, y: 0, w: CANVAS_W, h: CANVAS_H }
   };
 
-  // K-BOOKS 秋葉原本館・秋葉原MEN'S館 公式 X（旧Twitter）全8部門アカウント（公式サイト確認済）
+  // K-BOOKS 秋葉原本館・秋葉原MEN'S館 公式 X（旧Twitter）全8部門アカウント（公式サイト確認済・3言語対応）
   const KBOOKS_X_DEPTS = [
-    { id: "vs", dept: "動画作品（VTuber・実況者）", deptEn: "VTuber & Streamers", deptZh: "VTuber・游戏实况", handle: "@kb_akb_vs", url: "https://x.com/kb_akb_vs", shop: "秋葉原本館", sampleWork: "ホロライブ", tags: "ホロライブ / にじさんじ / ぶいすぽっ！ / ゲーム実況" },
-    { id: "char1", dept: "キャラ1（ゲーム・人気作品）", deptEn: "Character 1 (Games/Popular)", deptZh: "角色1（热门游戏/动漫）", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ" },
-    { id: "char2", dept: "キャラ2（アニメ・ゲーム）", deptEn: "Character 2 (Anime/Games)", deptZh: "角色2（动漫/游戏）", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン" },
-    { id: "jump", dept: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!" },
-    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", shortJa: "ライブ(ラブライブ等)", deptEn: "Live (Love Live!)", deptZh: "Live(Love Live!)", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系" },
-    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", shortJa: "ライブ(ボカロ等)", deptEn: "Live (ProSeka/Vocaloid)", deptZh: "Live(世界计划/初音)", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ" },
-    { id: "live2", dept: "ライブ作品2", shortJa: "ライブ作品2", deptEn: "Live Series 2", deptZh: "Live作品2", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!" },
-    { id: "mens", dept: "秋葉原 MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー" }
+    { id: "vs", dept: "動画作品（VTuber・実況者）", deptEn: "VTuber & Streamers", deptZh: "VTuber・游戏实况", handle: "@kb_akb_vs", url: "https://x.com/kb_akb_vs", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ホロライブ", tags: "ホロライブ / にじさんじ / ぶいすぽっ！ / ゲーム実況", tagsEn: "hololive / NIJISANJI / VSPO! / Game Streamers", tagsZh: "hololive / 彩虹社 / VSPO! / 游戏实况" },
+    { id: "char1", dept: "キャラ1（ゲーム・人気作品）", deptEn: "Character 1 (Games/Popular)", deptZh: "角色1（热门游戏/动漫）", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ", tagsEn: "Blue Archive / Genshin Impact / Honkai: Star Rail / Chiikawa", tagsZh: "蔚蓝档案 / 原神 / 崩坏：星穹铁道 / 吉伊卡哇" },
+    { id: "char2", dept: "キャラ2（アニメ・ゲーム）", deptEn: "Character 2 (Anime/Games)", deptZh: "角色2（动漫/游戏）", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン", tagsEn: "Fate / Uma Musume / Oshi no Ko / Frieren", tagsZh: "Fate / 赛马娘 / 我推的孩子 / 葬送的芙莉莲" },
+    { id: "jump", dept: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!", tagsEn: "ONE PIECE / Demon Slayer / Jujutsu Kaisen / MHA / Haikyu!!", tagsZh: "海贼王 / 鬼灭之刃 / 咒术回战 / 我的英雄学院 / 排球少年!!" },
+    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", shortJa: "ライブ(ラブライブ等)", deptEn: "Live (Love Live!)", deptZh: "Live(Love Live!)", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系", tagsEn: "Love Live! Series / =LOVE / Idols", tagsZh: "Love Live!系列 / =LOVE / 偶像系" },
+    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", shortJa: "ライブ(ボカロ等)", deptEn: "Live (ProSeka/Vocaloid)", deptZh: "Live(世界计划/初音)", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ", tagsEn: "Project SEKAI / Hatsune Miku / Ensemble Stars!!", tagsZh: "世界计划 / 初音未来 / 偶像梦幻祭" },
+    { id: "live2", dept: "ライブ作品2", shortJa: "ライブ作品2", deptEn: "Live Series 2", deptZh: "Live作品2", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!", tagsEn: "THE iDOLM@STER / Gakuen iDOLM@STER / BanG Dream!", tagsZh: "偶像大师 / 学园偶像大师 / BanG Dream!" },
+    { id: "mens", dept: "秋葉原 MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", shopEn: "Akihabara MEN'S", shopZh: "秋叶原MEN'S馆", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー", tagsEn: "Touhou Project / Yuzusoft / Shigure Ui / Tapestries & Dakimakura", tagsZh: "东方Project / 柚子社 / 时雨羽衣 / 抱枕・挂画" }
   ];
 
   const DEFAULT_ARRIVALS = [
-    { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみコーナー展開中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "注目" },
-    { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中" },
-    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "注目" },
-    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中" }
+    { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみコーナー展開中！", titleEn: "hololive & NIJISANJI acrylic stands & plushies now on display!", titleZh: "hololive・彩虹社 立牌与毛绒玩偶专区热卖中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "注目", dateEn: "Featured", dateZh: "推荐" },
+    { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", titleEn: "High buyback rates for Blue Archive, Genshin Impact & Star Rail goods", titleZh: "蔚蓝档案・原神・星穹铁道 官方周边高价回收中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中", dateEn: "Boost", dateZh: "强化中" },
+    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "注目", dateEn: "Featured", dateZh: "推荐" },
+    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "展出中" }
   ];
+
+  const GENRE_I18N = {
+    "VTuber": { en: "VTuber", zh: "VTuber" },
+    "ゲーム": { en: "Games", zh: "游戏" },
+    "同人・ゲーム": { en: "Doujin & Games", zh: "同人・游戏" },
+    "キャラクター": { en: "Characters", zh: "角色周边" },
+    "アニメ": { en: "Anime", zh: "动漫" },
+    "MEN'S館": { en: "MEN'S Store", zh: "MEN'S馆" }
+  };
+  function trGenre(g) {
+    if (!g || state.lang === "ja") return g || "";
+    const hit = GENRE_I18N[g];
+    return hit ? (hit[state.lang] || g) : g;
+  }
   let rawOriginalData = null;
 
   function fmtUnit(n, type) {
@@ -1721,6 +1739,28 @@
     let pts = state.items.filter(i => i.kind === wantKind);
     if (!pts.length) pts = state.items.filter(i => i.kind === "エスカレーター");
     if (pts.length > 0) {
+      // エスカレーター：「下から到着」レーンの降り口（矢印が向かう端の通路側）を出発地点にする
+      if (wantKind === "エスカレーター") {
+        const arr = pts.find(i => i.flow === "下から到着") || pts.find(i => i.flow === "上から到着") || pts[0];
+        const horiz = arr.w >= arr.h;
+        const movesUpOrLeft = arr.arrowDir === "up" || arr.arrowDir === "ul" || arr.arrowDir === "ur" || arr.arrowDir === "left";
+        if (!horiz) {
+          return { x: arr.cx, y: movesUpOrLeft ? (arr.y - 380) : (arr.y + arr.h + 380) };
+        }
+        return { x: movesUpOrLeft ? (arr.x - 380) : (arr.x + arr.w + 380), y: arr.cy };
+      }
+      // エレベーター：キャビン内ではなく店内側（左側）のドア前通路を出発地点にする
+      if (wantKind === "エレベーター") {
+        const minX = Math.min(...pts.map(p => p.x));
+        const avgY = pts.reduce((a, b) => a + b.cy, 0) / pts.length;
+        return { x: minX - 420, y: avgY };
+      }
+      // 階段：「下から到着」階段の降り口（通路側）を出発地点にする
+      if (wantKind === "階段") {
+        const arr = pts.find(i => i.flow === "下から到着") || pts[0];
+        const movesUpOrLeft = arr.arrowDir === "up" || arr.arrowDir === "ul" || arr.arrowDir === "ur" || arr.arrowDir === "left";
+        return { x: arr.cx, y: movesUpOrLeft ? (arr.y - 380) : (arr.y + arr.h + 380) };
+      }
       const cx = pts.reduce((a, b) => a + b.cx, 0) / pts.length;
       const cy = pts.reduce((a, b) => a + b.cy, 0) / pts.length;
       return { x: cx, y: cy };
@@ -2476,6 +2516,8 @@
     const cacheKey = `${pw}x${ph}|${state.yaw3d.toFixed(2)}|${state.pitch3d.toFixed(2)}|${state.zoom3d.toFixed(3)}|${Math.round(state.panX3d)}|${Math.round(state.panY3d)}|${hiSig}`;
 
     const drawFloorAndShadows = () => {
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, cw, ch);
       // 背景（上品な建築スタジオ風グラデーション）
       const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
       bgGrad.addColorStop(0, "#D3E0E4");
@@ -3009,13 +3051,17 @@
     // 4. 前後2層オフスクリーンキャッシュによる爆速描画（静止時は約30倍高速！）
     if (fastMode) {
       last3dHitBoxes = [];
+      ctx.globalAlpha = 1;
       drawFloorAndShadows();
       drawRange(0, sorted.length, false);
     } else if (isoLayerCache.key === cacheKey) {
       // キャッシュヒット：背景＋奥什器を一発貼付 → エスカレーターのみ再描画 → 手前什器を一発貼付
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(isoBackCanvas, 0, 0, cw, ch);
       if (isoLayerCache.hasEsc) {
         drawRange(isoLayerCache.firstEscIdx, isoLayerCache.lastEscIdx + 1, false);
+        ctx.globalAlpha = 1;
         ctx.drawImage(isoFrontCanvas, 0, 0, cw, ch);
       }
     } else {
@@ -3032,6 +3078,9 @@
         isoBackCanvas.width = pw; isoBackCanvas.height = ph;
       }
       const bCtx = isoBackCanvas.getContext("2d");
+      bCtx.setTransform(1, 0, 0, 1, 0, 0);
+      bCtx.globalAlpha = 1;
+      bCtx.clearRect(0, 0, pw, ph);
       bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       last3dHitBoxes = [];
 
@@ -3047,6 +3096,7 @@
         }
         const fCtx = isoFrontCanvas.getContext("2d");
         fCtx.setTransform(1, 0, 0, 1, 0, 0);
+        fCtx.globalAlpha = 1;
         fCtx.clearRect(0, 0, pw, ph);
         fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx = fCtx;
@@ -3057,9 +3107,12 @@
       // メインCanvasへ合成
       ctx = isoCtx;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(isoBackCanvas, 0, 0, cw, ch);
       if (hasEsc) {
         drawRange(firstEscIdx, lastEscIdx + 1, true);
+        ctx.globalAlpha = 1;
         ctx.drawImage(isoFrontCanvas, 0, 0, cw, ch);
       }
     }
@@ -3118,20 +3171,26 @@
       ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, 75 * fit); ctx.stroke();
     }
     if (hasHi && !(state.tourStops && state.tourStops.length >= 2)) {
-      for (let idx = 0; idx < sorted.length; idx++) {
-        const it = sorted[idx].it;
-        if (!state.highlightIds.has(it.id)) continue;
-        const pr = project(it.cx, it.cy, getItemHeight(it) + 260);
-        const rPin = Math.max(7, 480 * fit);
+      const hiList3d = sorted.filter(s => state.highlightIds.has(s.it.id)).map(s => s.it);
+      const pinTargets3d = hiList3d.length > 5
+        ? [{
+            cx: hiList3d.reduce((a, b) => a + b.cx, 0) / hiList3d.length,
+            cy: hiList3d.reduce((a, b) => a + b.cy, 0) / hiList3d.length,
+            h: 1650
+          }]
+        : hiList3d.map(it => ({ cx: it.cx, cy: it.cy, h: getItemHeight(it) }));
+      for (const pt of pinTargets3d) {
+        const pr = project(pt.cx, pt.cy, pt.h + 260);
+        const rPin = Math.max(8, 520 * fit);
         ctx.beginPath();
         ctx.moveTo(pr[0], pr[1]);
         ctx.bezierCurveTo(pr[0] - rPin * 1.3, pr[1] - rPin * 1.1, pr[0] - rPin * 1.35, pr[1] - rPin * 2.4, pr[0], pr[1] - rPin * 3.1);
         ctx.bezierCurveTo(pr[0] + rPin * 1.35, pr[1] - rPin * 2.4, pr[0] + rPin * 1.3, pr[1] - rPin * 1.1, pr[0], pr[1]);
         ctx.closePath();
-        ctx.fillStyle = "#F43F5E";
+        ctx.fillStyle = "#E61E4D";
         ctx.fill();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = Math.max(1.5, rPin * 0.22);
+        ctx.strokeStyle = "#111318";
+        ctx.lineWidth = Math.max(1.8, rPin * 0.2);
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(pr[0], pr[1] - rPin * 2.1, rPin * 0.42, 0, Math.PI * 2);
@@ -3176,7 +3235,7 @@
           out += `<rect x="${it.x + inset}" y="${it.y + inset}" width="${Math.max(10, it.w - inset * 2)}" height="${Math.max(10, it.h - inset * 2)}" rx="14" fill="none" stroke="rgba(70,102,116,0.45)" stroke-width="${sw * 0.65}" pointer-events="none"/>`;
         }
       } else if (it.kind === "柱") {
-        out += `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#274C60" stroke="#173947" stroke-width="${sw}"/>`;
+        out += `<rect data-id="${escHtml(it.id)}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#274C60" stroke="#173947" stroke-width="${sw}"/>`;
       } else if (it.kind === "エスカレーター") {
         // リアルな2Dエスカレーター（ステンレス枠＋黒ゴム手すり＋金属乗降板＋黄安全線＋動くメタリック段差＋光る3連矢印）
         const th = getEscalatorTheme(it.flow);
@@ -3346,8 +3405,16 @@
         }
       }
 
-      if (isHi && !(state.tourStops && state.tourStops.length >= 2)) {
+      if (isHi && !(state.tourStops && state.tourStops.length >= 2) && state.highlightIds.size <= 5) {
         markerLayer += renderPinSvg(it.cx, it.cy, pinR);
+      }
+    }
+    if (state.highlightIds.size > 5 && !(state.tourStops && state.tourStops.length >= 2)) {
+      const hiItems2d = state.items.filter(it => state.highlightIds.has(it.id));
+      if (hiItems2d.length) {
+        const avgX = hiItems2d.reduce((a, b) => a + b.cx, 0) / hiItems2d.length;
+        const avgY = hiItems2d.reduce((a, b) => a + b.cy, 0) / hiItems2d.length;
+        markerLayer += renderPinSvg(avgX, avgY, pinR * 1.25);
       }
     }
 
@@ -3422,7 +3489,7 @@
       ? (state.tourStops ? state.tourStops.map(s => `${s.stopNo}.${s.label}`).join(" → ") : "")
       : (sp.facilityKind
           ? trKind(sp.facilityKind)
-          : (first.kind === "棚" ? (first.category || trKind("棚")) : trKind(first.kind)));
+          : (first.kind === "棚" ? (trGenre(first.category) || trKind("棚")) : trKind(first.kind)));
     const subJa = (!sp.isTour && state.lang !== "ja" && first.work && first.work !== dynLabel) ? ` (${first.work})` : "";
     const codes = sp.isTour ? [] : sp.items.map(i => i.shelfCode).filter(Boolean);
     const notes = sp.isTour ? [] : sp.items.map(i => i.publicNote).filter(Boolean);
@@ -3463,6 +3530,11 @@
       </div>
     `;
     spotCard.classList.add("show");
+    // 凡例と重ならないように売場カード表示時は凡例を自動クローズ
+    if (mapLegendEl && mapLegendEl.classList.contains("open")) {
+      mapLegendEl.classList.remove("open");
+      if (legendToggleBtn) legendToggleBtn.classList.remove("active");
+    }
     spotCard.querySelectorAll("[data-sfrom]").forEach(btn => {
       btn.onclick = () => {
         state.startFrom = btn.getAttribute("data-sfrom");
@@ -3566,6 +3638,7 @@
 
   function applyLanguageUI() {
     const t = tr();
+    document.title = t.title;
     document.getElementById("headerTitle").textContent = t.title;
     document.querySelector(".header-sub").textContent = t.sub;
     const setLbl = (el, text) => {
@@ -3776,11 +3849,12 @@
       } else {
         if (sfRow) sfRow.style.display = "none";
         for (const [genre, wMap] of byGenre.entries()) {
+          const gDisp = trGenre(genre);
           tiles.push({
-            icon: genre.slice(0, 1), bg: "#F1F5F9", fg: "#111827",
-            name: genre, count: `${wMap.size}${t.unitWork}`,
-            onClick: () => openSheet(genre, Array.from(wMap.entries()).map(([w, list]) => ({
-              label: w, count: `${list.length}${t.unitShelf}`,
+            icon: gDisp.slice(0, 1), bg: "#FFF5D6", fg: "#111318",
+            name: gDisp, count: fmtUnit(wMap.size, "work"),
+            onClick: () => openSheet(gDisp, Array.from(wMap.entries()).map(([w, list]) => ({
+              label: w, count: fmtUnit(list.length, "shelf"),
               onSelect: () => highlightAndAnnounce(list, w)
             })))
           });
@@ -3791,9 +3865,9 @@
       if (sfRow) sfRow.style.display = "none";
       const defs = [
         ["レジ・カウンター", trKind("レジ・カウンター"), "¥", "#FEF3C7", "#92400E"],
-        ["買い取りカウンター", trKind("買い取りカウンター"), state.lang === "en" ? "BB" : "買", "#FFEDD5", "#9A3412"],
+        ["買い取りカウンター", trKind("買い取りカウンター"), state.lang === "en" ? "BB" : (state.lang === "zh" ? "收" : "買"), "#FFEDD5", "#9A3412"],
         ["エスカレーター", trKind("エスカレーター"), "↕", "#FFE4E6", "#BE123C"],
-        ["階段", trKind("階段"), state.lang === "en" ? "ST" : "段", "#E2E8F0", "#334155"],
+        ["階段", trKind("階段"), state.lang === "en" ? "ST" : (state.lang === "zh" ? "梯" : "段"), "#E2E8F0", "#334155"],
         ["エレベーター", trKind("エレベーター"), "EV", "#CCFBF1", "#0F766E"]
       ];
       for (const [kind, label, icon, bg, fg] of defs) {
@@ -3827,8 +3901,8 @@
     } else if (tab === "kana") {
       const sfRow = document.getElementById("shopFilterRow");
       if (sfRow) sfRow.style.display = "none";
-      const groups = state.lang === "en"
-        ? [["A–F", /^[a-fA-F]/], ["G–L", /^[g-lG-L]/], ["M–R", /^[m-rM-R]/], ["S–Z", /^[s-zS-Z]/], ["0–9 / JP", /^[^a-zA-Z]/]]
+      const groups = state.lang !== "ja"
+        ? [["A–F", /^[a-fA-F]/], ["G–L", /^[g-lG-L]/], ["M–R", /^[m-rM-R]/], ["S–Z", /^[s-zS-Z]/], [state.lang === "zh" ? "中文・其他" : "0–9 / JP", /^[^a-zA-Z]/]]
         : [
             ["あ行", /^[あ-おア-オ]/], ["か行", /^[か-ごカ-ゴ]/], ["さ行", /^[さ-ぞサ-ゾ]/], ["た行", /^[た-どタ-ド]/],
             ["な行", /^[な-のナ-ノ]/], ["は行", /^[は-ぽハ-ポ]/], ["ま〜わ行", /^[ま-んマ-ン]/], ["英数・他", /^[^あ-んア-ン]/]
@@ -3948,7 +4022,12 @@
     searchResultsCard.style.display = "block";
     searchResultsTitle.textContent = t.resultsTitle(grouped.size);
 
-    const list = Array.from(grouped.values());
+    const list = Array.from(grouped.values()).sort((a, b) => {
+      const aNo = a.items[0]?.autoNo || 9999;
+      const bNo = b.items[0]?.autoNo || 9999;
+      if (aNo !== bNo) return aNo - bNo;
+      return 0;
+    });
     if (list.length === 0) {
       searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}</div>`;
       state.highlightIds.clear();
@@ -3984,7 +4063,7 @@
         : (sel ? t.showingPill : t.viewLocPill);
       const subText = entry.officialShop
         ? entry.sub
-        : `${entry.sub} ・ ${entry.items.length}${t.unitSpot}`;
+        : `${trGenre(entry.sub)} ・ ${fmtUnit(entry.items.length, "spot")}`;
       return `
         <div class="result-card ${sel}" data-cidx="${idx}" style="border-left-color:${sel ? "#F43F5E" : entry.color};">
           <div>
@@ -4004,8 +4083,15 @@
           highlightAndAnnounce(entry.items, entry.key);
         } else if (entry.officialShop) {
           state.highlightIds.clear();
-          statusMsg.innerHTML = `<span>✅</span><span>${t.kbOfficialStatus(escHtml(entry.key), entry.officialShop)}</span>`;
-          detailNoteBar.innerHTML = `<a href="${entry.officialUrl}" target="_blank" rel="noopener" style="color:#0F4C5C;font-weight:800;">🔗 K-BOOKS公式サイト（${escHtml(entry.officialShop)}）を見る</a>`;
+          const shopDisp = state.lang === "en"
+            ? (entry.officialShop === "秋葉原MEN'S館" ? "Akihabara MEN'S" : (entry.officialShop === "秋葉原本館" ? "Akihabara Honkan" : "Honkan & MEN'S"))
+            : (state.lang === "zh"
+                ? (entry.officialShop === "秋葉原MEN'S館" ? "秋叶原MEN'S馆" : (entry.officialShop === "秋葉原本館" ? "秋叶原本馆" : "秋叶原本馆・MEN'S馆"))
+                : entry.officialShop);
+          const linkLbl = state.lang === "en" ? `View K-BOOKS Official (${shopDisp})` : (state.lang === "zh" ? `查看 K-BOOKS 官网（${shopDisp}）` : `K-BOOKS公式サイト（${shopDisp}）を見る`);
+          const askLbl = state.lang === "en" ? "Handled in store — ask staff for exact shelf location." : (state.lang === "zh" ? "店内经销作品 — 具体货架位置请咨询店员。" : "取扱い対象タイトルです（詳しい棚位置はスタッフへお尋ねください）。");
+          statusMsg.innerHTML = `<span>${t.kbOfficialStatus(escHtml(entry.key), entry.officialShop)}</span>`;
+          detailNoteBar.innerHTML = `<div>${escHtml(askLbl)}</div><a href="${entry.officialUrl}" target="_blank" rel="noopener" style="color:#E61E4D;font-weight:900;">${escHtml(linkLbl)} →</a>`;
           detailNoteBar.classList.add("show");
           renderMap();
         }
@@ -4192,7 +4278,7 @@
   mapViewport.addEventListener("contextmenu", e => { if (state.isoMode) e.preventDefault(); });
 
   mapViewport.addEventListener("pointerdown", e => {
-    if (e.target.closest(".map-float-ctrl, .left-overlay-wrap, .preset-3d-bar, .spot-card")) return;
+    if (e.target.closest(".map-float-ctrl, .left-overlay-wrap, .preset-3d-bar, .spot-card, .map-legend, .here-banner")) return;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     clearHoldTimer();
 
@@ -4322,14 +4408,52 @@
     clearHoldTimer();
     const done = panAction;
     panAction = null;
-    if (!done.moved && done.hitId) {
-      const it = state.items.find(i => i.id === done.hitId);
-      if (state.pickingHere && it) {
-        setUserLocationByItem(it);
-        return;
+    if (!done.moved) {
+      if (state.pickingHere) {
+        let it = done.hitId ? state.items.find(i => i.id === done.hitId) : null;
+        if (!it && !state.isoMode) {
+          // 2D：指タップしたSVG座標から最寄りの棚・柱・設備へ自動スナップ（極小ヒットボックス問題を解消）
+          const r = getSvgRectSafe();
+          const wx = state.vb.x + ((e.clientX - r.left) / r.width) * state.vb.w;
+          const wy = state.vb.y + ((e.clientY - r.top) / r.height) * state.vb.h;
+          let best = null, bestD = Infinity;
+          for (const cand of state.items) {
+            if (cand.kind === "その他") continue;
+            const d = Math.hypot(cand.cx - wx, cand.cy - wy);
+            if (d < bestD) { bestD = d; best = cand; }
+          }
+          if (best && bestD < 4500) it = best;
+          else if (wx >= 0 && wx <= CANVAS_W && wy >= 0 && wy <= CANVAS_H) {
+            state.userPos = { x: wx, y: wy, label: tr().startHere, itemId: "" };
+            state.startFrom = "here";
+            state.pickingHere = false;
+            if (hereBanner) hereBanner.classList.remove("show");
+            if (setHereBtn) { setHereBtn.classList.remove("here-active"); setHereBtn.classList.add("here-set"); }
+            renderSpotCard();
+            renderMap();
+            return;
+          }
+        } else if (!it && state.isoMode && last3dHitBoxes.length) {
+          // 3D：タップ位置から最も近いヒットボックスへ自動スナップ
+          const r = getSvgRectSafe();
+          const px = e.clientX - r.left, py = e.clientY - r.top;
+          let bestId = null, bestD = Infinity;
+          for (const b of last3dHitBoxes) {
+            const d = Math.hypot((b.minX + b.maxX) / 2 - px, (b.minY + b.maxY) / 2 - py);
+            if (d < bestD) { bestD = d; bestId = b.id; }
+          }
+          if (bestId && bestD < 90) it = state.items.find(i => i.id === bestId);
+        }
+        if (it) { setUserLocationByItem(it); return; }
       }
-      if (it && it.kind !== "柱") {
-        highlightAndAnnounce([it], it.work || it.name || (it.flow ? `${it.kind}（${it.flow}）` : it.kind));
+      if (done.hitId) {
+        const it = state.items.find(i => i.id === done.hitId);
+        if (it && it.kind !== "柱") {
+          const dispLbl = it.kind === "棚"
+            ? (getLocalizedWork(it) || it.shelfCode || tr().defaultShelf)
+            : (it.flow ? `${trKind(it.kind)} (${trFlow(it.flow)})` : getFacilityDisplayName(it, false));
+          highlightAndAnnounce([it], dispLbl);
+        }
       }
     }
   }
@@ -4487,8 +4611,19 @@
     cancelHereBtn.onclick = () => {
       state.pickingHere = false;
       hereBanner.classList.remove("show");
+      if (setHereBtn) {
+        setHereBtn.classList.remove("here-active");
+        setHereBtn.classList.toggle("here-set", Boolean(state.userPos));
+      }
     };
   }
+  window.addEventListener("resize", () => {
+    isoLayerCache.key = "";
+    if (state.portalTab === "map") {
+      if (state.isoMode) schedule3dRender();
+      else fitView();
+    }
+  });
 
   function handleOrientation(e) {
     if (!state.compassOn) return;
@@ -4561,11 +4696,21 @@
     const t = tr();
     const isEn = state.lang === "en", isZh = state.lang === "zh";
 
-    // タブ2: 入荷・公式X連携
+    // タブ2: 入荷・公式X連携（3言語完全対応・下段アカウントも部門フィルタ連動）
     const vNews = document.getElementById("portalNewsView");
     if (vNews && state.portalTab === "news") {
       const feed = (state.arrivals && state.arrivals.length) ? state.arrivals : DEFAULT_ARRIVALS;
       const filteredFeed = state.newsDeptFilter === "all" ? feed : feed.filter(a => a.deptId === state.newsDeptFilter);
+      const filteredDepts = state.newsDeptFilter === "all" ? KBOOKS_X_DEPTS : KBOOKS_X_DEPTS.filter(d => d.id === state.newsDeptFilter);
+      const trArrType = tp => {
+        if (!isEn && !isZh) return tp || "入荷";
+        if (tp === "買取強化") return isEn ? "High Buyback" : "高价回收";
+        if (tp === "フェア") return isEn ? "Special Fair" : "特设活动";
+        return isEn ? "New Arrival" : "最新上新";
+      };
+      const emptyNewsMsg = isEn
+        ? "No featured posts for this department yet. Check the official X account below for real-time updates."
+        : (isZh ? "该部门暂无精选动态，请点击下方官方 X 账号查看最新推送。" : "該当部門のピックアップはまだありません。下の公式Xアカウントから最新ポストをご覧いただけます。");
       const deptChips = [
         ["all", isEn ? "All Depts" : (isZh ? "全部部门" : "すべて")],
         ...KBOOKS_X_DEPTS.map(d => [d.id, isEn ? d.deptEn : (isZh ? d.deptZh : (d.shortJa || d.dept.split("（")[0]))])
@@ -4577,35 +4722,37 @@
             ${deptChips.map(([id, lbl]) => `<button type="button" class="shop-filter-pill ${state.newsDeptFilter === id ? "active" : ""}" data-ndf="${id}">${escHtml(lbl)}</button>`).join("")}
           </div>
           <div class="pv-grid">
-            ${filteredFeed.map((a, idx) => {
+            ${filteredFeed.map((a) => {
               const deptObj = KBOOKS_X_DEPTS.find(d => d.id === a.deptId);
               const tagCls = a.type === "買取強化" ? "buy" : (a.type === "フェア" ? "fair" : "hot");
+              const aTitle = (isEn && a.titleEn) ? a.titleEn : ((isZh && a.titleZh) ? a.titleZh : a.title);
+              const aDate = (isEn && a.dateEn) ? a.dateEn : ((isZh && a.dateZh) ? a.dateZh : (a.date || ""));
               return `<div class="pv-subcard">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                  <span class="pv-tag ${tagCls}">${escHtml(a.type || "入荷")}</span>
-                  <span style="font-size:10.5px;color:#64748B;font-weight:700;">${escHtml(deptObj ? deptObj.handle : "")} ${escHtml(a.date || "")}</span>
+                  <span class="pv-tag ${tagCls}">${escHtml(trArrType(a.type))}</span>
+                  <span style="font-size:10.5px;color:#525866;font-weight:700;">${escHtml(deptObj ? deptObj.handle : "")} ${escHtml(aDate)}</span>
                 </div>
-                <div style="font-size:13px;font-weight:800;color:#0F172A;line-height:1.4;">${escHtml(a.title)}</div>
+                <div style="font-size:13px;font-weight:800;color:#111318;line-height:1.4;">${escHtml(aTitle)}</div>
                 <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
-                  ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;">${escHtml(t.locateOnMap)}</button>` : ""}
-                  ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;">${escHtml(t.openX)}</a>` : ""}
+                  ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>` : ""}
+                  ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.openX)}</a>` : ""}
                 </div>
               </div>`;
-            }).join("") || `<div style="font-size:12.5px;color:#64748B;padding:8px;">該当部門のピックアップはまだありません。下の公式Xアカウントから最新ポストをご覧いただけます。</div>`}
+            }).join("") || `<div style="font-size:12.5px;color:#525866;padding:8px;">${escHtml(emptyNewsMsg)}</div>`}
           </div>
         </div>
         <div class="pv-card">
-          <h3><span style="font-weight:900;font-size:15px;">𝕏</span>${isEn ? "Official X (Twitter) Department Accounts" : (isZh ? "官方 X（Twitter）各部门账号" : "秋葉原本館・MEN'S館 公式X（旧Twitter）部門アカウント")}</h3>
+          <h3><span style="font-weight:900;font-size:15px;">𝕏</span>${isEn ? "Official X (Twitter) Department Accounts" : (isZh ? "官方 X（Twitter）各部门账号" : "秋葉原本館・MEN'S館 公式X 部門別アカウント")}</h3>
           <div class="pv-grid">
-            ${KBOOKS_X_DEPTS.map(d => `<div class="pv-subcard">
+            ${filteredDepts.map(d => `<div class="pv-subcard">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                <span style="font-size:12.5px;font-weight:800;color:#0F172A;">${escHtml(isEn ? d.deptEn : (isZh ? d.deptZh : d.dept))}</span>
-                <span class="pv-tag ${d.shop.includes("MEN") ? "buy" : ""}">${escHtml(d.shop)}</span>
+                <span style="font-size:12.5px;font-weight:800;color:#111318;">${escHtml(isEn ? d.deptEn : (isZh ? d.deptZh : d.dept))}</span>
+                <span class="pv-tag ${d.shop.includes("MEN") ? "buy" : ""}" style="white-space:nowrap;">${escHtml(isEn ? (d.shopEn || d.shop) : (isZh ? (d.shopZh || d.shop) : d.shop))}</span>
               </div>
-              <div style="font-size:11px;color:#475569;">${escHtml(d.tags)}</div>
-              <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;">
-                <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;font-size:11px;padding:4px 9px;">𝕏 ${escHtml(d.handle)}</a>
-                <button type="button" class="spot-btn" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;">${escHtml(t.locateOnMap)}</button>
+              <div style="font-size:11px;color:#525866;">${escHtml(isEn ? (d.tagsEn || d.tags) : (isZh ? (d.tagsZh || d.tags) : d.tags))}</div>
+              <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+                <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">𝕏 ${escHtml(d.handle)}</a>
+                <button type="button" class="spot-btn" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>
               </div>
             </div>`).join("")}
           </div>
@@ -4615,9 +4762,19 @@
       vNews.querySelectorAll("[data-jwork]").forEach(b => { b.onclick = () => jumpToWorkOnMap(b.getAttribute("data-jwork")); });
     }
 
-    // タブ3: 買取ガイド
+    // タブ3: 買取ガイド（3言語完全対応・海外観光客向けパスポート案内追加）
     const vBuy = document.getElementById("portalBuyView");
     if (vBuy && state.portalTab === "buy") {
+      const idDocs = isEn
+        ? ["My Number Card", "Japan Driver's License", "Health Insurance Eligibility Cert.", "Residence Card (Zairyu)", "Student ID (w/ JP Address)", "Disability Certificate"]
+        : (isZh
+            ? ["个人编号卡 (My Number)", "日本驾照", "医保资格确认书", "在留卡", "学生证（含日本住址）", "残障手册"]
+            : ["マイナンバーカード", "運転免許証", "資格確認書", "在留カード", "学生証（現住所記載）", "障害者手帳"]);
+      const idNotes = isEn
+        ? "• Original valid Japanese ID with current residential address is required by law (copies & notification cards not accepted). Short-term tourists without a Japanese residential address generally cannot use buyback.<br>• Passports issued on/after Feb 4, 2020 require a supplemental address document.<br>• Guests under 18 (incl. high schoolers) need a signed & stamped parental consent form; elementary school age and under must be accompanied by a guardian."
+        : (isZh
+            ? "※仅限有效期内原件（通知卡・复印件不可）。根据日本法律，办理回收需出示含日本现住址的身份证件，短期观光游客一般无法办理回收。<br>※2020年2月4日以后签发的护照因无住址栏，需另附住址证明文件。<br>※未满18岁（含高中生）需提交监护人亲笔签名盖章同意书，小学生以下需监护人陪同。"
+            : "※通知カード・コピー不可。2020年2月4日以降申請のパスポートは住所欄がないため別途補完書類が必要です。<br>※18歳未満（高校生含む）は保護者同意書（直筆・捺印）、小学生以下は保護者同伴が必要です。");
       vBuy.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
           <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>${isEn ? "Buyback Counter Guide" : (isZh ? "回收柜台指南" : "店頭買取のご案内・受付ルール")}</h3>
@@ -4634,30 +4791,31 @@
             </div>
           </div>
           <div class="pv-grid">
-            <div class="pv-subcard"><strong>STEP 1 — ${isEn ? "Bring Items" : (isZh ? "携带商品" : "買取カウンターへお持ち込み")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "1 item to bulk lots welcome. Free appraisal." : (isZh ? "1件至大量商品均可，免费估价。" : "1点から大量持ち込みまで専門スタッフが無料査定。")}</span></div>
-            <div class="pv-subcard"><strong>STEP 2 — ${isEn ? "Receive Ticket" : (isZh ? "领取叫号单" : "受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "Wait in store or check call status." : (isZh ? "等待估价完成并留意叫号。" : "査定完了まで店内でお買い物等でお待ちいただけます。")}</span></div>
-            <div class="pv-subcard"><strong>STEP 3 — ${isEn ? "ID Check & Cash" : (isZh ? "核验身份证件并领款" : "本人確認書類の提示・現金お渡し")}</strong><span style="font-size:12px;color:#475569;">${isEn ? "Confirm price & receive cash on the spot." : (isZh ? "确认金额后当场现金支付。" : "査定金額をご確認いただき、その場で現金にてお支払い。")}</span></div>
+            <div class="pv-subcard"><strong>STEP 1 — ${isEn ? "Bring Items" : (isZh ? "携带商品" : "買取カウンターへお持ち込み")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "1 item to bulk lots welcome. Free appraisal." : (isZh ? "1件至大量商品均可，免费估价。" : "1点から大量持ち込みまで専門スタッフが無料査定。")}</span></div>
+            <div class="pv-subcard"><strong>STEP 2 — ${isEn ? "Receive Ticket" : (isZh ? "领取叫号单" : "受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Wait in store or check call status." : (isZh ? "等待估价完成并留意叫号。" : "査定完了まで店内でお買い物等でお待ちいただけます。")}</span></div>
+            <div class="pv-subcard"><strong>STEP 3 — ${isEn ? "ID Check & Cash" : (isZh ? "核验身份证件并领款" : "本人確認書類の提示・現金お渡し")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Confirm price & receive cash on the spot." : (isZh ? "确认金额后当场现金支付。" : "査定金額をご確認いただき、その場で現金にてお支払い。")}</span></div>
           </div>
         </div>
         <div class="pv-card">
-          <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--brand);"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>${isEn ? "Required ID Documents" : (isZh ? "所需本人身份证件" : "必要な本人確認書類（有効期限内・原本のみ）")}</h3>
+          <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--brand);"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>${isEn ? "Required ID Documents (Original Only)" : (isZh ? "所需本人身份证件（仅限原件）" : "必要な本人確認書類（有効期限内・原本のみ）")}</h3>
           <div class="pay-badges">
-            <span class="pay-badge">マイナンバーカード</span><span class="pay-badge">運転免許証</span><span class="pay-badge">資格確認書</span>
-            <span class="pay-badge">在留カード</span><span class="pay-badge">学生証（現住所記載）</span><span class="pay-badge">障害者手帳</span>
+            ${idDocs.map(d => `<span class="pay-badge">${escHtml(d)}</span>`).join("")}
           </div>
-          <p style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.55;">
-            ※通知カード・コピー不可。2020年2月4日以降申請のパスポートは住所欄がないため別途補完書類が必要です。<br>
-            ※18歳未満（高校生含む）は保護者同意書（直筆・捺印）、小学生以下は保護者同伴が必要です。
-          </p>
+          <p style="font-size:11.5px;color:#525866;margin-top:8px;line-height:1.55;">${idNotes}</p>
         </div>
       </div>`;
       const bJump = document.getElementById("buyJumpMapBtn");
       if (bJump) bJump.onclick = () => jumpToFacilityOnMap("買い取りカウンター");
     }
 
-    // タブ4: 店舗ルール・使用可能決済（全ブランド網羅）・アクセス
+    // タブ4: 店舗ルール・使用可能決済（全ブランド網羅・3言語完全対応）・アクセス
     const vStore = document.getElementById("portalStoreView");
     if (vStore && state.portalTab === "store") {
+      const accessHtml = isEn
+        ? `<strong>K-BOOKS Akihabara Honkan &amp; Akihabara MEN'S</strong><br>Akihabara Radio Kaikan 3F, 1-15-16 Sotokanda, Chiyoda-ku, Tokyo 101-0021<br>1 min walk from JR Akihabara Station (Electric Town Exit)`
+        : (isZh
+            ? `<strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br>〒101-0021 东京都千代田区外神田1-15-16 <strong>秋叶原无线电会馆 3F</strong><br>JR秋叶原站 电器街口步行约1分钟`
+            : `<strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>JR秋葉原駅 電気街口より徒歩約1分`);
       vStore.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
           <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent);"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>${isEn ? "Accepted Payment Methods" : (isZh ? "支持的支付方式一览" : "ご利用いただけるお支払い方法")}</h3>
@@ -4669,31 +4827,33 @@
             <span class="pay-badge">${isEn ? "Cash (JPY)" : (isZh ? "现金（日元）" : "現金")}</span>
             <span class="pay-badge card">VISA</span><span class="pay-badge card">Mastercard</span><span class="pay-badge card">JCB</span>
             <span class="pay-badge card">American Express</span><span class="pay-badge card">Diners Club</span><span class="pay-badge card">Discover</span>
-            <span class="pay-badge card">銀聯 UnionPay</span><span class="pay-badge card">VISAデビット</span><span class="pay-badge card">JCBデビット</span>
+            <span class="pay-badge card">${isZh ? "银联 UnionPay" : (isEn ? "UnionPay" : "銀聯 UnionPay")}</span>
+            <span class="pay-badge card">${isEn ? "VISA Debit" : (isZh ? "VISA借记卡" : "VISAデビット")}</span>
+            <span class="pay-badge card">${isEn ? "JCB Debit" : (isZh ? "JCB借记卡" : "JCBデビット")}</span>
           </div>
           <div class="pay-cat-title">${isEn ? "Transit IC Cards (9 Nationwide Types)" : (isZh ? "交通系IC卡（全国9种）" : "交通系ICカード（全国相互利用9種）")}</div>
           <div class="pay-badges">
             <span class="pay-badge ic">Suica</span><span class="pay-badge ic">PASMO</span><span class="pay-badge ic">Kitaca</span>
             <span class="pay-badge ic">manaca</span><span class="pay-badge ic">TOICA</span><span class="pay-badge ic">ICOCA</span>
-            <span class="pay-badge ic">はやかけん</span><span class="pay-badge ic">nimoca</span><span class="pay-badge ic">SUGOCA</span>
+            <span class="pay-badge ic">${isEn ? "Hayakaken" : "はやかけん"}</span><span class="pay-badge ic">nimoca</span><span class="pay-badge ic">SUGOCA</span>
           </div>
           <div class="pay-cat-title">${isEn ? "E-Money & Contactless Touch Pay" : (isZh ? "电子货币・非接触支付" : "電子マネー・タッチ決済")}</div>
           <div class="pay-badges">
-            <span class="pay-badge">QUICPay</span><span class="pay-badge">iD</span><span class="pay-badge">楽天Edy</span>
+            <span class="pay-badge">QUICPay</span><span class="pay-badge">iD</span><span class="pay-badge">${isEn ? "Rakuten Edy" : (isZh ? "乐天Edy" : "楽天Edy")}</span>
             <span class="pay-badge">WAON</span><span class="pay-badge">nanaco</span>
             <span class="pay-badge">Apple Pay</span><span class="pay-badge">Google Pay</span>
           </div>
-          <div class="pay-cat-title">${isEn ? "QR Code & Smartphone Pay" : (isZh ? "扫码支付・手机支付（含微信/支付宝）" : "QRコード・スマホ決済")}</div>
+          <div class="pay-cat-title">${isEn ? "QR Code & Smartphone Pay" : (isZh ? "扫码支付・手机支付（支持微信/支付宝）" : "QRコード・スマホ決済")}</div>
           <div class="pay-badges">
-            <span class="pay-badge qr">PayPay</span><span class="pay-badge qr">d払い</span><span class="pay-badge qr">au PAY</span>
-            <span class="pay-badge qr">メルペイ (merpay)</span><span class="pay-badge qr">楽天ペイ</span>
+            <span class="pay-badge qr">PayPay</span><span class="pay-badge qr">${isEn ? "d-Barai" : (isZh ? "d支付 (d払い)" : "d払い")}</span><span class="pay-badge qr">au PAY</span>
+            <span class="pay-badge qr">${isEn ? "merpay" : (isZh ? "merpay" : "メルペイ (merpay)")}</span><span class="pay-badge qr">${isEn ? "Rakuten Pay" : (isZh ? "乐天Pay" : "楽天ペイ")}</span>
             <span class="pay-badge qr">Alipay (支付宝)</span><span class="pay-badge qr">WeChat Pay (微信支付)</span>
-            <span class="pay-badge qr">ゆうちょPay</span><span class="pay-badge qr">銀行Pay</span>
+            <span class="pay-badge qr">${isEn ? "Yucho Pay" : (isZh ? "邮储Pay" : "ゆうちょPay")}</span><span class="pay-badge qr">${isEn ? "Bank Pay" : (isZh ? "银行Pay" : "銀行Pay")}</span>
           </div>
           <div class="rule-item warn" style="margin-top:12px;">
             <div><strong>${isEn ? "Payment & Tax-Free Notes" : (isZh ? "支付及免税注意事项" : "決済・免税に関するご注意")}</strong><br>
-            ${isEn ? "• QR code payment may not be available at Akihabara MEN'S (cash, cards & IC recommended).<br>• J-Debit cards and in-store IC card charging are not supported.<br>• Tax-Free availability varies by period and item category; please confirm with staff before checkout."
-              : (isZh ? "・秋叶原MEN'S馆可能不支持二维码扫码支付（建议使用现金、信用卡或电子货币）。<br>・不支持J-Debit卡，店内不提供交通卡充值服务。<br>・免税服务因时期及商品类别而异，请在结账前出示护照并向收银员确认。"
+            ${isEn ? "• <strong>QR code payment may not be available at Akihabara MEN'S</strong> (cash, credit cards & IC recommended).<br>• J-Debit cards and in-store IC card charging are not supported.<br>• Tax-Free availability varies by period and item category; please show your original passport and confirm with staff before checkout."
+              : (isZh ? "・<strong>秋叶原MEN'S馆可能不支持二维码扫码支付</strong>（建议使用现金、信用卡或电子货币）。<br>・不支持J-Debit卡，店内不提供交通卡充值服务。<br>・免税服务因时期及商品类别而异，请在结账前出示护照原件并向收银员确认。"
               : "・<strong>秋葉原MEN'S館ではQRコード決済をご利用いただけない場合があります</strong>（現金・クレカ・電子マネー推奨）。<br>・J-Debit不可／店頭での電子マネー・交通系ICへのチャージはできません。<br>・免税（Tax-Free）の対応有無・条件は時期や商品により異なるため、お会計前にレジスタッフへご確認ください。")}
             </div>
           </div>
@@ -4709,11 +4869,7 @@
         </div>
         <div class="pv-card">
           <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--brand);"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${isEn ? "Access & Location" : (isZh ? "交通与地址" : "アクセス・店舗所在地")}</h3>
-          <div style="font-size:12.5px;color:#1E293B;line-height:1.6;">
-            <strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>
-            〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>
-            JR秋葉原駅 電気街口より徒歩約1分
-          </div>
+          <div style="font-size:12.5px;color:#111318;line-height:1.6;">${accessHtml}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <a href="https://maps.google.com/?q=秋葉原ラジオ会館" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;">${isEn ? "Open in Google Maps" : (isZh ? "在 Google 地图中打开" : "Googleマップで開く")}</a>
             <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Honkan Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 公式")}</a>
